@@ -96,10 +96,25 @@ async function handleUpdate(update, env) {
   // Чужим не отвечаем вообще и ничего от них не сохраняем
   if (!isValya && !isJalal) return;
 
-  const text = (msg.text || msg.caption || "").trim();
+  let text = (msg.text || msg.caption || "").trim();
+  let fromVoice = false;
+  const audio = pickAudio(msg);
+  if (audio) {
+    await sendAction(env, chatId);
+    try {
+      const heard = await transcribe(env, audio);
+      if (!heard) throw new Error("empty transcript");
+      text = text ? `${heard}\n${text}` : heard;
+      fromVoice = true;
+    } catch (e) {
+      console.log("voice error", e && e.message);
+      await send(env, chatId, "Ой, не расслышала голосовое 🙈 Запиши ещё раз или напиши текстом?");
+      return;
+    }
+  }
   const imageFileId = pickImage(msg);
   if (!text && !imageFileId) {
-    await send(env, chatId, "Ой, я понимаю текст и фотки, а это пока не умею 🙈 Напиши мне словами?");
+    await send(env, chatId, "Ой, я понимаю текст, фотки и голосовые, а это пока не умею 🙈 Напиши мне словами?");
     return;
   }
 
@@ -124,7 +139,8 @@ async function handleUpdate(update, env) {
   const histKey = "hist:" + chatId;
   const history = (await env.JOURNAL.get(histKey, "json")) || [];
   // в историю фото сохраняем текстом, чтобы не раздувать хранилище
-  history.push({ role: "user", content: imageFileId ? `[прислала фото] ${text}`.trim().slice(0, 4000) : text.slice(0, 4000) });
+  const label = imageFileId ? "[прислала фото] " : fromVoice ? "[голосовое] " : "";
+  history.push({ role: "user", content: `${label}${text}`.trim().slice(0, 4000) });
 
   let current = null;
   if (imageFileId) {
@@ -151,7 +167,8 @@ async function handleUpdate(update, env) {
     `\n\nСегодня: ${today} (время Баку).` +
     (env.VALYA_PROFILE ? `\n\n${env.VALYA_PROFILE}` : "") +
     (issueInfo ? `\n\nСвежий номер журнала:\n${issueInfo}` : "") +
-    (isJalal ? "\n\nСейчас тебе пишет не Валя, а Джалал (он тестирует бота)." : "");
+    (isJalal ? "\n\nСейчас тебе пишет не Валя, а Джалал (он тестирует бота)." : "") +
+    (fromVoice ? "\n\nПоследнее сообщение пришло голосовым, ты видишь его расшифровку. Отвечай на смысл, не пересказывай его." : "");
 
   let answer;
   try {
@@ -185,7 +202,7 @@ function pickImage(msg) {
   return null;
 }
 
-async function downloadImage(env, fileId) {
+async function downloadFile(env, fileId) {
   const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
   const j = await r.json();
   if (!j.ok) throw new Error("getFile failed");
@@ -195,12 +212,47 @@ async function downloadImage(env, fileId) {
   const buf = new Uint8Array(await f.arrayBuffer());
   let bin = "";
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
-  const ext = (path.split(".").pop() || "jpg").toLowerCase();
-  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : "image/jpeg";
-  return `data:${mime};base64,${btoa(bin)}`;
+  return { b64: btoa(bin), ext: (path.split(".").pop() || "").toLowerCase() };
 }
 
-async function askAI(env, messages) {
+async function downloadImage(env, fileId) {
+  const { b64, ext } = await downloadFile(env, fileId);
+  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : "image/jpeg";
+  return `data:${mime};base64,${b64}`;
+}
+
+function pickAudio(msg) {
+  // голосовые Telegram — ogg (opus); ограничим ~5 минутами и 10 МБ
+  const v = msg.voice;
+  if (v && (v.duration || 0) <= 300 && (v.file_size || 0) < 10000000) return { id: v.file_id, format: "ogg" };
+  const a = msg.audio;
+  if (a && (a.duration || 0) <= 300 && (a.file_size || 0) < 10000000) {
+    const m = a.mime_type || "";
+    const format = m.includes("mpeg") ? "mp3" : m.includes("mp4") || m.includes("m4a") ? "m4a" : m.includes("wav") ? "wav" : "ogg";
+    return { id: a.file_id, format };
+  }
+  return null;
+}
+
+async function transcribe(env, audio) {
+  const { b64 } = await downloadFile(env, audio.id);
+  const text = await askAI(
+    env,
+    [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "Дословно расшифруй это голосовое сообщение на языке оригинала. Выведи только текст расшифровки, без комментариев и кавычек." },
+          { type: "input_audio", input_audio: { data: b64, format: audio.format } },
+        ],
+      },
+    ],
+    0.1
+  );
+  return text.trim();
+}
+
+async function askAI(env, messages, temperature = 0.8) {
   const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -212,7 +264,7 @@ async function askAI(env, messages) {
       model: env.MODEL || "openrouter/auto",
       messages,
       max_tokens: 2000,
-      temperature: 0.8,
+      temperature,
       // меньше «размышлений», чтобы они не съедали лимит ответа
       reasoning: { effort: "low", exclude: true },
     }),
