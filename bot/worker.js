@@ -202,15 +202,28 @@ async function askAI(env, messages) {
     body: JSON.stringify({
       model: env.MODEL || "openrouter/auto",
       messages,
-      max_tokens: 600,
+      max_tokens: 2000,
       temperature: 0.8,
+      // меньше «размышлений», чтобы они не съедали лимит ответа
+      reasoning: { effort: "low", exclude: true },
     }),
   });
   if (!r.ok) throw new Error("openrouter " + r.status + " " + (await r.text()).slice(0, 300));
   const data = await r.json();
-  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  const choice = data && data.choices && data.choices[0];
+  const content = choice && choice.message && choice.message.content;
   if (!content) throw new Error("empty answer");
-  return String(content).trim().slice(0, 4000);
+  let text = String(content).trim();
+  if (text.length > 4000) text = text.slice(0, 4000);
+  // если ответ всё же оборвался — обрезаем до последнего законченного предложения
+  if (choice.finish_reason === "length" || text.length === 4000) text = cutToSentence(text);
+  return text;
+}
+
+function cutToSentence(text) {
+  const m = text.match(/^[\s\S]*[.!?…)💖✨🌸]/u);
+  const cut = m ? m[0] : text;
+  return cut.length > text.length * 0.5 ? cut : text + "…";
 }
 
 async function latestIssue(env) {
