@@ -65,7 +65,7 @@ export default {
 
 async function handleUpdate(update, env) {
   const msg = update.message;
-  if (!msg || !msg.chat) return;
+  if (!msg || !msg.chat || msg.chat.type !== "private") return;
   const chatId = String(msg.chat.id);
   const isValya = chatId === String(env.VALYA_CHAT_ID);
   const isJalal = chatId === String(env.JALAL_CHAT_ID);
@@ -87,10 +87,8 @@ async function handleUpdate(update, env) {
     return;
   }
 
-  if (!isValya && !isJalal) {
-    await send(env, chatId, "Привет! Я бот одного очень личного журнала, поэтому общаюсь только со своей читательницей 🌸");
-    return;
-  }
+  // Чужим не отвечаем вообще и ничего от них не сохраняем
+  if (!isValya && !isJalal) return;
 
   const text = (msg.text || msg.caption || "").trim();
   const imageFileId = pickImage(msg);
