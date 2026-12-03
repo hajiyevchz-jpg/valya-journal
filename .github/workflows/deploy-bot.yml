@@ -1,0 +1,58 @@
+name: Deploy bot
+
+on:
+  push:
+    branches: [main]
+    paths: ['bot/**', '.github/workflows/deploy-bot.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 1a8b57aca18f6d522ac9af763b4723c0
+      WORKER_URL: https://valya-journal-bot.hajiyev-chz.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derive internal keys from bot token
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          WH=$(printf '%s' "wh:$TOKEN" | sha256sum | cut -c1-48)
+          FB=$(printf '%s' "fb:$TOKEN" | sha256sum | cut -c1-48)
+          echo "::add-mask::$WH"
+          echo "::add-mask::$FB"
+          echo "WEBHOOK_SECRET=$WH" >> "$GITHUB_ENV"
+          echo "FEEDBACK_KEY=$FB" >> "$GITHUB_ENV"
+
+      - name: Deploy worker
+        uses: cloudflare/wrangler-action@v3
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          OPENROUTER_KEY: ${{ secrets.OPENROUTER_KEY }}
+          VALYA_CHAT_ID: ${{ secrets.VALYA_CHAT_ID }}
+          JALAL_CHAT_ID: ${{ secrets.JALAL_CHAT_ID }}
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: bot
+          secrets: |
+            BOT_TOKEN
+            OPENROUTER_KEY
+            WEBHOOK_SECRET
+            FEEDBACK_KEY
+            VALYA_CHAT_ID
+            JALAL_CHAT_ID
+
+      - name: Point Telegram webhook at the worker
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          curl -sf "https://api.telegram.org/bot${TOKEN}/setWebhook" \
+            --data-urlencode "url=${WORKER_URL}/tg" \
+            --data-urlencode "secret_token=${WEBHOOK_SECRET}" \
+            --data-urlencode 'allowed_updates=["message"]' | jq '.ok, .description'

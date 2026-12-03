@@ -22,8 +22,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           VALYA_CHAT_ID: ${{ secrets.VALYA_CHAT_ID }}
-          WORKER_URL: ${{ vars.WORKER_URL }}
-          FEEDBACK_KEY: ${{ secrets.FEEDBACK_KEY }}
+          WORKER_URL: https://valya-journal-bot.hajiyev-chz.workers.dev
         run: python3 scripts/collect_feedback.py
 
       - name: Commit

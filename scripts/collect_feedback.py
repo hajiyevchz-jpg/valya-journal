@@ -3,6 +3,7 @@
 Telegram хранит необработанные сообщения боту около 24 часов, поэтому скрипт
 запускается по расписанию каждые 6 часов. Вебхук у бота должен быть выключен.
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -40,7 +41,8 @@ def main():
     worker = os.environ.get("WORKER_URL", "").strip()
     if worker:
         # у бота включён вебхук на Cloudflare Worker — отзывы хранятся там
-        return from_worker(worker, os.environ.get("FEEDBACK_KEY", ""))
+        key = hashlib.sha256(("fb:" + TOKEN).encode()).hexdigest()[:48]
+        return from_worker(worker, key)
     offset = int(OFFSET_FILE.read_text().strip() or 0) if OFFSET_FILE.exists() else 0
     feedback = json.loads(FB_FILE.read_text()) if FB_FILE.exists() else {"issues": {}}
 
