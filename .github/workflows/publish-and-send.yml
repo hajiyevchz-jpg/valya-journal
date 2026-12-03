@@ -1,0 +1,100 @@
+name: Publish and send issue
+
+on:
+  push:
+    branches: [main]
+    paths: ['issues/**']
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 'Папка номера, например 001 (отправит его ещё раз)'
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      issues: ${{ steps.find.outputs.issues }}
+      base: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: find
+        name: Find new issues
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_ISSUE: ${{ inputs.issue }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            LIST="$INPUT_ISSUE"
+          else
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              FILES=$(git ls-files 'issues/*/index.html')
+            else
+              FILES=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'issues/*/index.html')
+            fi
+            LIST=$(echo "$FILES" | sed -n 's#^issues/\([^/]*\)/index.html$#\1#p' | tr '\n' ' ')
+          fi
+          echo "issues=$(echo $LIST)" >> "$GITHUB_OUTPUT"
+          echo "New issues: $LIST"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  send:
+    needs: deploy
+    if: needs.deploy.outputs.issues != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send to Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          VALYA: ${{ secrets.VALYA_CHAT_ID }}
+          JALAL: ${{ secrets.JALAL_CHAT_ID }}
+          BASE: ${{ needs.deploy.outputs.base }}
+          ISSUES: ${{ needs.deploy.outputs.issues }}
+        run: |
+          set -e
+          for N in $ISSUES; do
+            META="issues/$N/meta.json"
+            TITLE=$(jq -r '.title' "$META")
+            TEASER=$(jq -r '.teaser' "$META")
+            URL="${BASE%/}/issues/$N/"
+            TEXT=$(printf '💖 %s\n\n%s' "$TITLE" "$TEASER")
+            # Обычная (reply) клавиатура: только из неё мини-приложение может прислать отзыв боту (sendData)
+            KB=$(jq -nc --arg u "$URL" --arg t "Открыть ${TITLE} 💖" '{keyboard:[[{text:$t,web_app:{url:$u}}]],resize_keyboard:true,is_persistent:true}')
+            JKB=$(jq -nc --arg u "$URL" '{inline_keyboard:[[{text:"Посмотреть номер",web_app:{url:$u}}]]}')
+            curl -sf -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${VALYA}" \
+              --data-urlencode "text=${TEXT}" \
+              --data-urlencode "reply_markup=${KB}" > /dev/null
+            echo "Sent issue $N to Valya"
+            if [ -n "$JALAL" ]; then
+              curl -sf -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+                --data-urlencode "chat_id=${JALAL}" \
+                --data-urlencode "text=✅ ${TITLE} ушёл Вале" \
+                --data-urlencode "reply_markup=${JKB}" > /dev/null
+            fi
+          done
