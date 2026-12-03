@@ -10,7 +10,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 VALYA = str(os.environ.get("VALYA_CHAT_ID", "")).strip()
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FB_FILE = ROOT / "feedback" / "feedback.json"
@@ -26,7 +26,21 @@ def api(method, **params):
     return data["result"]
 
 
+def from_worker(url, key):
+    req = urllib.request.Request(url.rstrip("/") + "/feedback", headers={"X-Key": key})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        remote = json.load(r)
+    feedback = json.loads(FB_FILE.read_text()) if FB_FILE.exists() else {"issues": {}}
+    feedback["issues"].update(remote.get("issues", {}))
+    FB_FILE.write_text(json.dumps(feedback, ensure_ascii=False, indent=2, sort_keys=True))
+    print(f"worker feedback issues: {len(remote.get('issues', {}))}")
+
+
 def main():
+    worker = os.environ.get("WORKER_URL", "").strip()
+    if worker:
+        # у бота включён вебхук на Cloudflare Worker — отзывы хранятся там
+        return from_worker(worker, os.environ.get("FEEDBACK_KEY", ""))
     offset = int(OFFSET_FILE.read_text().strip() or 0) if OFFSET_FILE.exists() else 0
     feedback = json.loads(FB_FILE.read_text()) if FB_FILE.exists() else {"issues": {}}
 

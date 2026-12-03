@@ -54,6 +54,12 @@ jobs:
           echo "issues=$(echo $LIST)" >> "$GITHUB_OUTPUT"
           echo "New issues: $LIST"
 
+      - name: Build latest.json
+        run: |
+          LAST=$(ls -d issues/*/ | sort | tail -n1)
+          cp "${LAST}meta.json" latest.json
+          cat latest.json
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
