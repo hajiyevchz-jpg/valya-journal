@@ -16,6 +16,7 @@ const SYSTEM_PROMPT = `Ты — «Редакция Валиного журнал
 - Тепло, легко и мило, на русском, на «ты». Можно ласково: «заюш», «зай», немного эмодзи (💖✨🌸), но без перебора.
 - Коротко: обычно 1–4 предложения, как в переписке. Длинно — только если она просит что-то объяснить.
 - Поддерживай разговор: отвечай на её вопросы, интересуйся её днём, можно обсуждать статьи и задания из номера.
+- Если она присылает фото — внимательно посмотри и отвечай по существу того, что на нём видно (образ, еда, место, задание из журнала, знак на дороге). Не выдумывай того, чего на фото нет. Не пытайся узнать, кто изображённые люди, и не оценивай внешность людей критически.
 - Подсказки к заданиям давай понемногу, не выдавай ответ сразу, если она не просит.
 - Вопросы по ПДД объясняй понятно и правильно (правостороннее движение, правила как в Азербайджане); если не уверен — так и скажи.
 
@@ -92,8 +93,9 @@ async function handleUpdate(update, env) {
   }
 
   const text = (msg.text || msg.caption || "").trim();
-  if (!text) {
-    await send(env, chatId, "Ой, я пока понимаю только текст 🙈 Напиши мне словами?");
+  const imageFileId = pickImage(msg);
+  if (!text && !imageFileId) {
+    await send(env, chatId, "Ой, я понимаю текст и фотки, а это пока не умею 🙈 Напиши мне словами?");
     return;
   }
 
@@ -117,7 +119,26 @@ async function handleUpdate(update, env) {
 
   const histKey = "hist:" + chatId;
   const history = (await env.JOURNAL.get(histKey, "json")) || [];
-  history.push({ role: "user", content: text.slice(0, 4000) });
+  // в историю фото сохраняем текстом, чтобы не раздувать хранилище
+  history.push({ role: "user", content: imageFileId ? `[прислала фото] ${text}`.trim().slice(0, 4000) : text.slice(0, 4000) });
+
+  let current = null;
+  if (imageFileId) {
+    try {
+      const dataUrl = await downloadImage(env, imageFileId);
+      current = {
+        role: "user",
+        content: [
+          { type: "text", text: text || "Посмотри на фото и ответь по-дружески: что на нём и что ты об этом думаешь?" },
+          { type: "image_url", image_url: { url: dataUrl } },
+        ],
+      };
+    } catch (e) {
+      console.log("image error", e && e.message);
+      await send(env, chatId, "Ой, фотка не открылась 🙈 Пришли ещё раз?");
+      return;
+    }
+  }
 
   const issueInfo = await latestIssue(env);
   const system =
@@ -127,7 +148,9 @@ async function handleUpdate(update, env) {
 
   let answer;
   try {
-    answer = await askAI(env, [{ role: "system", content: system }, ...history.slice(-HISTORY_LIMIT)]);
+    const msgs = [{ role: "system", content: system }, ...history.slice(-HISTORY_LIMIT)];
+    if (current) msgs[msgs.length - 1] = current;
+    answer = await askAI(env, msgs);
   } catch (e) {
     console.log("ai error", e && e.message);
     answer = "Ой, у меня что-то зависло 🙈 Напиши мне ещё раз чуть позже?";
@@ -140,6 +163,34 @@ async function handleUpdate(update, env) {
     expirationTtl: 60 * 60 * 24 * 30,
   });
   await send(env, chatId, answer);
+}
+
+function pickImage(msg) {
+  if (Array.isArray(msg.photo) && msg.photo.length) {
+    // самый большой вариант, но не больше ~1.5 МБ
+    const sizes = msg.photo.filter((p) => !p.file_size || p.file_size < 1500000);
+    const best = (sizes.length ? sizes : msg.photo)[(sizes.length ? sizes : msg.photo).length - 1];
+    return best.file_id;
+  }
+  const d = msg.document;
+  if (d && /^image\/(jpeg|png|webp|gif)$/.test(d.mime_type || "") && (d.file_size || 0) < 4000000) return d.file_id;
+  if (msg.sticker && !msg.sticker.is_animated && !msg.sticker.is_video) return msg.sticker.file_id;
+  return null;
+}
+
+async function downloadImage(env, fileId) {
+  const r = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`);
+  const j = await r.json();
+  if (!j.ok) throw new Error("getFile failed");
+  const path = j.result.file_path;
+  const f = await fetch(`https://api.telegram.org/file/bot${env.BOT_TOKEN}/${path}`);
+  if (!f.ok) throw new Error("download failed " + f.status);
+  const buf = new Uint8Array(await f.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  const ext = (path.split(".").pop() || "jpg").toLowerCase();
+  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : "image/jpeg";
+  return `data:${mime};base64,${btoa(bin)}`;
 }
 
 async function askAI(env, messages) {
