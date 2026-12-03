@@ -36,6 +36,7 @@ jobs:
           OPENROUTER_KEY: ${{ secrets.OPENROUTER_KEY }}
           VALYA_CHAT_ID: ${{ secrets.VALYA_CHAT_ID }}
           JALAL_CHAT_ID: ${{ secrets.JALAL_CHAT_ID }}
+          VALYA_PROFILE: ${{ secrets.VALYA_PROFILE }}
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
@@ -47,6 +48,7 @@ jobs:
             FEEDBACK_KEY
             VALYA_CHAT_ID
             JALAL_CHAT_ID
+            VALYA_PROFILE
 
       - name: Point Telegram webhook at the worker
         env:

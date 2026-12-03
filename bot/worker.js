@@ -145,8 +145,11 @@ async function handleUpdate(update, env) {
   }
 
   const issueInfo = await latestIssue(env);
+  const today = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const system =
     SYSTEM_PROMPT +
+    `\n\nСегодня: ${today} (время Баку).` +
+    (env.VALYA_PROFILE ? `\n\n${env.VALYA_PROFILE}` : "") +
     (issueInfo ? `\n\nСвежий номер журнала:\n${issueInfo}` : "") +
     (isJalal ? "\n\nСейчас тебе пишет не Валя, а Джалал (он тестирует бота)." : "");
 
