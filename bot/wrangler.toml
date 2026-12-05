@@ -9,5 +9,11 @@ id = "5b93f96acd814997989a198254e52e8c"
 
 [vars]
 PAGES_URL = "https://hajiyevchz-jpg.github.io/valya-journal"
+# Даты (по Баку), когда бот утром сам пишет Вале «как ты?», через запятую
+CHECKIN_DATES = "2026-12-05"
 # Модель OpenRouter, как в DIA366.
 MODEL = "google/gemini-3.8-flash"
+
+[triggers]
+# 07:00 UTC = 11:00 Баку
+crons = ["0 7 * * *"]

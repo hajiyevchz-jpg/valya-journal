@@ -50,6 +50,11 @@ const SYSTEM_PROMPT = `Ты «Редакция Валиного журнала»
 - Если Валя грустит или ей плохо, поддержи по-человечески и предложи поговорить с близкими (например, с Джалалом). Если речь о серьёзной опасности, посоветуй сразу обратиться за помощью к близким или в экстренные службы (в Азербайджане 112).`;
 
 export default {
+  // Утреннее сообщение «как ты?» в дату CHECKIN_DATE (время задаётся cron в wrangler.toml)
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(morningCheckin(env));
+  },
+
   async fetch(req, env) {
     const url = new URL(req.url);
 
@@ -266,6 +271,45 @@ async function transcribe(env, audio) {
     0.1
   );
   return text.trim();
+}
+
+function bakuDate() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baku" }).format(new Date());
+}
+
+async function morningCheckin(env) {
+  const today = bakuDate();
+  const dates = String(env.CHECKIN_DATES || "").split(",").map((d) => d.trim()).filter(Boolean);
+  if (!dates.includes(today) || !env.VALYA_CHAT_ID) return;
+  const doneKey = "checkin:" + today;
+  if (await env.JOURNAL.get(doneKey)) return;
+  await env.JOURNAL.put(doneKey, "1", { expirationTtl: 60 * 60 * 24 * 7 });
+
+  const chatId = String(env.VALYA_CHAT_ID);
+  const histKey = "hist:" + chatId;
+  const history = (await env.JOURNAL.get(histKey, "json")) || [];
+  const todayText = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const system =
+    SYSTEM_PROMPT +
+    `\n\nСегодня: ${todayText} (время Баку), утро.` +
+    (env.VALYA_PROFILE ? `\n\n${env.VALYA_PROFILE}` : "");
+  const task = {
+    role: "user",
+    content:
+      "[Служебное, это пишет не Валя] Сейчас утро, ты первым пишешь Вале. Это сообщение ты пишешь потому, что Джалал сам попросил тебя утром узнать, как у неё дела. Обязательно честно скажи ей об этом в начале (например: «Джалал попросил меня узнать, как ты»), чтобы она понимала, почему ты пишешь первым. " +
+      "Затем коротко и тепло (всего 2-4 предложения) спроси, как она спала и как себя чувствует. Если по переписке выше видно, что вчера ей было плохо или была ссора, бережно спроси, как она после вчерашнего. " +
+      "Не предлагай мириться, не давай советов, не передавай от Джалала ничего другого и не говори от его имени: только забота и вопрос о её состоянии. Можно 1-2 эмодзи.",
+  };
+  let answer;
+  try {
+    answer = await askAI(env, [{ role: "system", content: system }, ...history.slice(-HISTORY_LIMIT), task]);
+  } catch (e) {
+    console.log("checkin error", e && e.message);
+    answer = "Доброе утро, заюш 🌸 Джалал попросил меня узнать, как ты. Как спалось и как ты сегодня себя чувствуешь?";
+  }
+  history.push({ role: "assistant", content: answer });
+  await env.JOURNAL.put(histKey, JSON.stringify(history.slice(-HISTORY_LIMIT)), { expirationTtl: 60 * 60 * 24 * 30 });
+  await send(env, chatId, answer);
 }
 
 async function askAI(env, messages, temperature = 0.8) {
