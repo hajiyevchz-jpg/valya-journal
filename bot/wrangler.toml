@@ -13,6 +13,5 @@ PAGES_URL = "https://hajiyevchz-jpg.github.io/valya-journal"
 MODEL = "google/gemini-3.8-flash"
 
 [triggers]
-# Утренние сообщения Вале (тексты в CHECKIN_TEXTS в worker.js)
-# 07:00 UTC = 11:00 Баку
-crons = ["0 7 * * *"]
+# Каждые 5 минут: напоминания и утренние сообщения (тексты в CHECKIN_TEXTS, уходят после 11:00 Баку)
+crons = ["*/5 * * * *"]

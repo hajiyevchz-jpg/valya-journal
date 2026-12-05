@@ -52,7 +52,7 @@ const SYSTEM_PROMPT = `Ты «Редакция Валиного журнала»
 export default {
   // Утреннее сообщение «как ты?» в дату CHECKIN_DATE (время задаётся cron в wrangler.toml)
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(morningCheckin(env));
+    ctx.waitUntil(Promise.all([morningCheckin(env), fireReminders(env)]));
   },
 
   async fetch(req, env) {
@@ -144,7 +144,7 @@ async function handleUpdate(update, env) {
     await send(
       env,
       chatId,
-      "Привет! 💖 Я редакция Валиного журнала, ИИ-помощник, которого настроил Джалал. Три раза в неделю приношу свежий номер, а в остальное время можно просто поболтать, спросить подсказку к заданию или разобрать вопрос по ПДД ✨"
+      "Привет! 💖 Я редакция Валиного журнала, ИИ-помощник, которого настроил Джалал. Три раза в неделю приношу свежий номер, а в остальное время можно просто поболтать, спросить подсказку к заданию или разобрать вопрос по ПДД ✨ Все мои команды есть в меню внизу."
     );
     return;
   }
@@ -153,6 +153,39 @@ async function handleUpdate(update, env) {
     await env.JOURNAL.delete("hist:" + chatId);
     await send(env, chatId, "Начнём с чистого листа ✨");
     return;
+  }
+
+  const cmd = text.startsWith("/") ? text.split(/\s+/)[0].replace(/@\w+$/, "").toLowerCase() : "";
+  if (cmd === "/journal") {
+    await sendJournal(env, chatId);
+    return;
+  }
+  if (cmd === "/stop") {
+    await env.JOURNAL.delete("mode:" + chatId);
+    await send(env, chatId, "Режим IELTS выключен, возвращаюсь к обычной болтовне 🌸");
+    return;
+  }
+  if (cmd === "/remind") {
+    await send(env, chatId, "Просто напиши, что и когда напомнить. Например: «напомни в 18:00 купить молоко» или «напомни завтра в 9 утра про созвон» ⏰ Напоминание придёт примерно в это время, плюс минус пять минут.");
+    return;
+  }
+  if (cmd === "/ielts") {
+    await env.JOURNAL.put("mode:" + chatId, "ielts", { expirationTtl: 60 * 60 * 24 * 7 });
+    text = "Включи режим IELTS. Поздоровайся, коротко объясни, что можем потренировать (Speaking или Writing), и спроси, с чего начнём.";
+  } else if (cmd === "/discuss" || text === "Обсудить номер 💬") {
+    text = "Давай обсудим свежий номер журнала! Предложи, с какой статьи или задания начать.";
+  } else if (cmd === "/hint") {
+    text = "Мне нужна подсказка к заданию из журнала. Спроси, к какому именно, и подскажи понемногу, не выдавая ответ сразу.";
+  } else if (cmd === "/pdd") {
+    text = "Задай мне один новый вопрос по ПДД в стиле «ПДД для заюш», с вариантами ответа. Ответ не говори, пока я не отвечу.";
+  } else if (cmd) {
+    await send(env, chatId, "Такой команды я не знаю 🙈 Все команды есть в меню внизу.");
+    return;
+  }
+
+  if (!cmd && /напомн/i.test(text)) {
+    const handled = await tryReminder(env, chatId, text);
+    if (handled) return;
   }
 
   await sendAction(env, chatId);
@@ -182,6 +215,7 @@ async function handleUpdate(update, env) {
   }
 
   const issueInfo = await latestIssue(env);
+  const mode = await env.JOURNAL.get("mode:" + chatId);
   const today = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
   const system =
     SYSTEM_PROMPT +
@@ -189,7 +223,8 @@ async function handleUpdate(update, env) {
     (env.VALYA_PROFILE ? `\n\n${env.VALYA_PROFILE}` : "") +
     (issueInfo ? `\n\nСвежий номер журнала:\n${issueInfo}` : "") +
     (isJalal ? "\n\nСейчас тебе пишет не Валя, а Джалал (он тестирует бота)." : "") +
-    (fromVoice ? "\n\nПоследнее сообщение пришло голосовым, ты видишь его расшифровку. Отвечай на смысл, не пересказывай его." : "");
+    (fromVoice ? "\n\nПоследнее сообщение пришло голосовым, ты видишь его расшифровку. Отвечай на смысл, не пересказывай его." : "") +
+    (mode === "ielts" ? "\n\n" + IELTS_PROMPT : "");
 
   let answer;
   try {
@@ -280,9 +315,104 @@ const CHECKIN_TEXTS = {
     "Я больше никогда не буду советовать отстраниться, заблокировать или расстаться, такие вещи решаете только вы двое. " +
     "Я не встаю ни на чью сторону, я за вас как пару: поддержу тебя, помогу посмотреть на ситуацию и глазами Джалала и мягко помогу вам помириться, но без давления, если тебе нужно время, оно у тебя будет. " +
     "А если спросишь меня, кто прав, я честно скажу про вас обоих. Ещё я теперь понимаю голосовые и фото 🎧📸\n\n" +
+    "А ещё у меня появились новые штуки ✨ Внизу теперь есть меню с командами, ничего запоминать не нужно. Под журналом будет кнопка «Обсудить номер», можно вместе разобрать статьи и задания, а если застрянешь, подскажу. Я умею напоминать: просто напиши, например, «напомни в 18:00 купить молоко», и я напомню. А если захочешь потренировать английский к IELTS, нажми /ielts, буду твоим мягким тьютором по Speaking и эссе 📚\n\n" +
     "Пока Джалал меня настраивал, он хотел узнать, как ты. Как тебе спалось? Как ты себя чувствуешь сегодня?\n\n" +
     "И на всякий случай: твои сообщения я никому не пересылаю. Наша с тобой переписка и переписка с Джалалом это две совершенно отдельные беседы, я ничего не переношу из одной в другую 💖",
 };
+
+const IELTS_PROMPT = `Режим IELTS включён. Ты мягкий и поддерживающий тьютор по IELTS.
+Общайся в основном на английском, короткие пояснения можно на русском.
+Speaking: задавай по одному вопросу (Part 1, карточка Part 2, Part 3). После её ответа дай короткий фидбек: что получилось хорошо, 1-2 ошибки с исправлением, примерный band. Голосовые ответы тоже подходят.
+Writing: попроси прислать эссе (Task 1 или Task 2). Оцени по четырём критериям (Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy) с примерным band и дай 2-3 конкретных улучшения с примерами.
+Хвали за прогресс, не перегружай. Иногда напоминай, что выйти из режима можно командой /stop.`;
+
+function bakuNowText() {
+  const f = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", weekday: "long", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+  return f.format(new Date());
+}
+
+function fmtBaku(ms) {
+  return new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(ms));
+}
+
+async function tryReminder(env, chatId, text) {
+  let parsed;
+  try {
+    const raw = await askAI(
+      env,
+      [
+        {
+          role: "system",
+          content:
+            `Ты извлекаешь напоминания из сообщения. Сейчас ${bakuNowText()} по Баку (UTC+4). ` +
+            'Если человек просит что-то напомнить, верни ТОЛЬКО JSON в одну строку: {"reminder":true,"when":"YYYY-MM-DD HH:MM","text":"что напомнить, коротко"}. ' +
+            'Время указывай по Баку. Если время не указано или непонятно, верни {"reminder":true,"when":null}. Если это не просьба о напоминании, верни {"reminder":false}. Никакого другого текста.',
+        },
+        { role: "user", content: text },
+      ],
+      0
+    );
+    const m = raw.match(/\{[\s\S]*\}/);
+    parsed = m ? JSON.parse(m[0]) : null;
+  } catch (e) {
+    console.log("reminder parse error", e && e.message);
+    return false;
+  }
+  if (!parsed || !parsed.reminder) return false;
+  if (!parsed.when) {
+    await send(env, chatId, "Напомню с радостью ⏰ Только скажи, когда именно? Например, «в 18:00» или «завтра в 9 утра».");
+    return true;
+  }
+  const at = new Date(String(parsed.when).replace(" ", "T") + ":00+04:00").getTime();
+  const now = Date.now();
+  if (!isFinite(at) || at < now - 60000 || at > now + 1000 * 60 * 60 * 24 * 90) {
+    await send(env, chatId, "Ой, не поняла время 🙈 Напиши ещё раз, например «напомни в 18:00 купить молоко».");
+    return true;
+  }
+  const list = (await env.JOURNAL.get("reminders", "json")) || [];
+  if (list.filter((r) => r.chat === chatId).length >= 30) {
+    await send(env, chatId, "У тебя уже очень много напоминаний 🙈 Давай сначала дождёмся части из них.");
+    return true;
+  }
+  const what = String(parsed.text || "").trim().slice(0, 300) || "то, о чём ты просила";
+  list.push({ chat: chatId, at, text: what });
+  await env.JOURNAL.put("reminders", JSON.stringify(list));
+  await send(env, chatId, `Хорошо, напомню ${fmtBaku(at)}: ${what} ⏰`);
+  return true;
+}
+
+async function fireReminders(env) {
+  const list = (await env.JOURNAL.get("reminders", "json")) || [];
+  if (!list.length) return;
+  const now = Date.now();
+  const due = list.filter((r) => r.at <= now);
+  if (!due.length) return;
+  await env.JOURNAL.put("reminders", JSON.stringify(list.filter((r) => r.at > now)));
+  for (const r of due) {
+    await send(env, r.chat, `⏰ Напоминаю: ${r.text}`);
+    const histKey = "hist:" + r.chat;
+    const history = (await env.JOURNAL.get(histKey, "json")) || [];
+    history.push({ role: "assistant", content: `⏰ Напоминаю: ${r.text}` });
+    await env.JOURNAL.put(histKey, JSON.stringify(history.slice(-HISTORY_LIMIT)), { expirationTtl: 60 * 60 * 24 * 30 });
+  }
+}
+
+async function sendJournal(env, chatId) {
+  try {
+    const r = await fetch(env.PAGES_URL.replace(/\/$/, "") + "/latest.json", { cf: { cacheTtl: 300 } });
+    const m = await r.json();
+    const n = String(m.number).padStart(3, "0");
+    const url = env.PAGES_URL.replace(/\/$/, "") + "/issues/" + n + "/";
+    await send(env, chatId, `💖 ${m.title}\n\n${m.teaser || ""}`.trim(), {
+      keyboard: [[{ text: `Открыть ${m.title} 💖`, web_app: { url } }], [{ text: "Обсудить номер 💬" }]],
+      resize_keyboard: true,
+      is_persistent: true,
+    });
+  } catch (e) {
+    console.log("journal error", e && e.message);
+    await send(env, chatId, "Ой, не получилось достать свежий номер 🙈 Попробуй чуть позже.");
+  }
+}
 
 function bakuDate() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baku" }).format(new Date());
@@ -291,6 +421,8 @@ function bakuDate() {
 async function morningCheckin(env) {
   const today = bakuDate();
   if (!CHECKIN_TEXTS[today] || !env.VALYA_CHAT_ID) return;
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Baku", hour: "2-digit", hour12: false }).format(new Date()));
+  if (hour < 11) return;
   const doneKey = "checkin:" + today;
   if (await env.JOURNAL.get(doneKey)) return;
   await env.JOURNAL.put(doneKey, "1", { expirationTtl: 60 * 60 * 24 * 7 });
@@ -378,11 +510,13 @@ function praise(s, m) {
   return "в следующий раз получится ещё лучше 💪";
 }
 
-async function send(env, chatId, text) {
+async function send(env, chatId, text, replyMarkup) {
+  const body = { chat_id: chatId, text };
+  if (replyMarkup) body.reply_markup = replyMarkup;
   await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text }),
+    body: JSON.stringify(body),
   });
 }
 

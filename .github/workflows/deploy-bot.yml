@@ -58,3 +58,11 @@ jobs:
             --data-urlencode "url=${WORKER_URL}/tg" \
             --data-urlencode "secret_token=${WEBHOOK_SECRET}" \
             --data-urlencode 'allowed_updates=["message"]' | jq '.ok, .description'
+
+      - name: Set bot menu commands
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          CMDS='[{"command":"journal","description":"Открыть свежий номер журнала"},{"command":"discuss","description":"Обсудить свежий номер"},{"command":"hint","description":"Подсказка к заданию"},{"command":"pdd","description":"Вопрос по ПДД"},{"command":"remind","description":"Как поставить напоминание"},{"command":"ielts","description":"Тренировка IELTS"},{"command":"stop","description":"Выйти из режима IELTS"},{"command":"reset","description":"Стереть историю переписки"}]'
+          curl -sf "https://api.telegram.org/bot${TOKEN}/setMyCommands" --data-urlencode "commands=${CMDS}" | jq '.ok'
+          curl -sf "https://api.telegram.org/bot${TOKEN}/setChatMenuButton" --data-urlencode 'menu_button={"type":"commands"}' | jq '.ok'

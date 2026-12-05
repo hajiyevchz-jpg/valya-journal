@@ -90,7 +90,7 @@ jobs:
             URL="${BASE%/}/issues/$N/"
             TEXT=$(printf '💖 %s\n\n%s' "$TITLE" "$TEASER")
             # Обычная (reply) клавиатура: только из неё мини-приложение может прислать отзыв боту (sendData)
-            KB=$(jq -nc --arg u "$URL" --arg t "Открыть ${TITLE} 💖" '{keyboard:[[{text:$t,web_app:{url:$u}}]],resize_keyboard:true,is_persistent:true}')
+            KB=$(jq -nc --arg u "$URL" --arg t "Открыть ${TITLE} 💖" '{keyboard:[[{text:$t,web_app:{url:$u}}],[{text:"Обсудить номер 💬"}]],resize_keyboard:true,is_persistent:true}')
             JKB=$(jq -nc --arg u "$URL" '{inline_keyboard:[[{text:"Посмотреть номер",web_app:{url:$u}}]]}')
             curl -sf -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${VALYA}" \
