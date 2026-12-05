@@ -145,16 +145,20 @@ async function handleUpdate(update, env) {
       env,
       chatId,
       "Привет! 💖 Я редакция Валиного журнала, ИИ-помощник, которого настроил Джалал. Три раза в неделю приношу свежий номер, а в остальное время можно просто поболтать, спросить подсказку к заданию или разобрать вопрос по ПДД ✨ Все мои команды есть в меню внизу."
+    ,
+      await mainKeyboard(env, false)
     );
     return;
   }
 
-  if (text === "/reset") {
+  if (text === "/reset" || text === "🔄 Начать заново") {
     await env.JOURNAL.delete("hist:" + chatId);
-    await send(env, chatId, "Начнём с чистого листа ✨");
+    await env.JOURNAL.delete("mode:" + chatId);
+    await send(env, chatId, "Начнём с чистого листа ✨", await mainKeyboard(env, false));
     return;
   }
 
+  if (BUTTONS[text]) text = BUTTONS[text];
   const cmd = text.startsWith("/") ? text.split(/\s+/)[0].replace(/@\w+$/, "").toLowerCase() : "";
   if (cmd === "/journal") {
     await sendJournal(env, chatId);
@@ -162,7 +166,7 @@ async function handleUpdate(update, env) {
   }
   if (cmd === "/stop") {
     await env.JOURNAL.delete("mode:" + chatId);
-    await send(env, chatId, "Режим IELTS выключен, возвращаюсь к обычной болтовне 🌸");
+    await send(env, chatId, "Режим IELTS выключен, возвращаюсь к обычной болтовне 🌸", await mainKeyboard(env, false));
     return;
   }
   if (cmd === "/remind") {
@@ -172,7 +176,7 @@ async function handleUpdate(update, env) {
   if (cmd === "/ielts") {
     await env.JOURNAL.put("mode:" + chatId, "ielts", { expirationTtl: 60 * 60 * 24 * 7 });
     text = "Включи режим IELTS. Поздоровайся, коротко объясни, что можем потренировать (Speaking или Writing), и спроси, с чего начнём.";
-  } else if (cmd === "/discuss" || text === "Обсудить номер 💬") {
+  } else if (cmd === "/discuss") {
     text = "Давай обсудим свежий номер журнала! Предложи, с какой статьи или задания начать.";
   } else if (cmd === "/hint") {
     text = "Мне нужна подсказка к заданию из журнала. Спроси, к какому именно, и подскажи понемногу, не выдавая ответ сразу.";
@@ -242,7 +246,8 @@ async function handleUpdate(update, env) {
   await env.JOURNAL.put(histKey, JSON.stringify(history.slice(-HISTORY_LIMIT)), {
     expirationTtl: 60 * 60 * 24 * 30,
   });
-  await send(env, chatId, answer);
+  const kb = cmd === "/ielts" ? await mainKeyboard(env, true) : undefined;
+  await send(env, chatId, answer, kb);
 }
 
 function pickImage(msg) {
@@ -319,6 +324,41 @@ const CHECKIN_TEXTS = {
     "Пока Джалал меня настраивал, он хотел узнать, как ты. Как тебе спалось? Как ты себя чувствуешь сегодня?\n\n" +
     "И на всякий случай: твои сообщения я никому не пересылаю. Наша с тобой переписка и переписка с Джалалом это две совершенно отдельные беседы, я ничего не переношу из одной в другую 💖",
 };
+
+const BUTTONS = {
+  "💬 Обсудить номер": "/discuss",
+  "Обсудить номер 💬": "/discuss",
+  "💡 Подсказка": "/hint",
+  "🚗 Вопрос по ПДД": "/pdd",
+  "⏰ Напоминание": "/remind",
+  "🇬🇧 IELTS": "/ielts",
+  "🚪 Выйти из IELTS": "/stop",
+};
+
+async function latestUrl(env) {
+  try {
+    const r = await fetch(env.PAGES_URL.replace(/\/$/, "") + "/latest.json", { cf: { cacheTtl: 300 } });
+    const m = await r.json();
+    return env.PAGES_URL.replace(/\/$/, "") + "/issues/" + String(m.number).padStart(3, "0") + "/";
+  } catch {
+    return null;
+  }
+}
+
+async function mainKeyboard(env, ielts, url) {
+  const u = url || (await latestUrl(env));
+  const journal = u ? { text: "📖 Журнал", web_app: { url: u } } : { text: "💬 Обсудить номер" };
+  return {
+    keyboard: [
+      [journal, { text: "💬 Обсудить номер" }],
+      [{ text: "💡 Подсказка" }, { text: "🚗 Вопрос по ПДД" }],
+      [{ text: "⏰ Напоминание" }, ielts ? { text: "🚪 Выйти из IELTS" } : { text: "🇬🇧 IELTS" }],
+      [{ text: "🔄 Начать заново" }],
+    ],
+    resize_keyboard: true,
+    is_persistent: true,
+  };
+}
 
 const IELTS_PROMPT = `Режим IELTS включён. Ты мягкий и поддерживающий тьютор по IELTS.
 Общайся в основном на английском, короткие пояснения можно на русском.
@@ -403,11 +443,7 @@ async function sendJournal(env, chatId) {
     const m = await r.json();
     const n = String(m.number).padStart(3, "0");
     const url = env.PAGES_URL.replace(/\/$/, "") + "/issues/" + n + "/";
-    await send(env, chatId, `💖 ${m.title}\n\n${m.teaser || ""}`.trim(), {
-      keyboard: [[{ text: `Открыть ${m.title} 💖`, web_app: { url } }], [{ text: "Обсудить номер 💬" }]],
-      resize_keyboard: true,
-      is_persistent: true,
-    });
+    await send(env, chatId, `💖 ${m.title}\n\n${m.teaser || ""}\n\nОткрыть: кнопка «📖 Журнал» внизу`.trim(), await mainKeyboard(env, false, url));
   } catch (e) {
     console.log("journal error", e && e.message);
     await send(env, chatId, "Ой, не получилось достать свежий номер 🙈 Попробуй чуть позже.");
