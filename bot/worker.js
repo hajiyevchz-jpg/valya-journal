@@ -273,14 +273,24 @@ async function transcribe(env, audio) {
   return text.trim();
 }
 
+const CHECKIN_TEXTS = {
+  "2026-12-05":
+    "Доброе утро, заюш 🌸 Хочу честно рассказать: этой ночью Джалал меня перенастроил.\n\n" +
+    "Что поменялось. Если вы поссоритесь и ты мне об этом напишешь, я сначала постараюсь спокойно разобраться и задам пару вопросов, а не буду сразу давать советы. " +
+    "Я больше никогда не буду советовать отстраниться, заблокировать или расстаться, такие вещи решаете только вы двое. " +
+    "Я не встаю ни на чью сторону, я за вас как пару: поддержу тебя, помогу посмотреть на ситуацию и глазами Джалала и мягко помогу вам помириться, но без давления, если тебе нужно время, оно у тебя будет. " +
+    "А если спросишь меня, кто прав, я честно скажу про вас обоих. Ещё я теперь понимаю голосовые и фото 🎧📸\n\n" +
+    "Пока Джалал меня настраивал, он хотел узнать, как ты. Как тебе спалось? Как ты себя чувствуешь сегодня?\n\n" +
+    "И на всякий случай: твои сообщения я никому не пересылаю. Наша с тобой переписка и переписка с Джалалом это две совершенно отдельные беседы, я ничего не переношу из одной в другую 💖",
+};
+
 function bakuDate() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Baku" }).format(new Date());
 }
 
 async function morningCheckin(env) {
   const today = bakuDate();
-  const dates = String(env.CHECKIN_DATES || "").split(",").map((d) => d.trim()).filter(Boolean);
-  if (!dates.includes(today) || !env.VALYA_CHAT_ID) return;
+  if (!CHECKIN_TEXTS[today] || !env.VALYA_CHAT_ID) return;
   const doneKey = "checkin:" + today;
   if (await env.JOURNAL.get(doneKey)) return;
   await env.JOURNAL.put(doneKey, "1", { expirationTtl: 60 * 60 * 24 * 7 });
@@ -288,25 +298,9 @@ async function morningCheckin(env) {
   const chatId = String(env.VALYA_CHAT_ID);
   const histKey = "hist:" + chatId;
   const history = (await env.JOURNAL.get(histKey, "json")) || [];
-  const todayText = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Baku", weekday: "long", day: "numeric", month: "long" }).format(new Date());
-  const system =
-    SYSTEM_PROMPT +
-    `\n\nСегодня: ${todayText} (время Баку), утро.` +
-    (env.VALYA_PROFILE ? `\n\n${env.VALYA_PROFILE}` : "");
-  const task = {
-    role: "user",
-    content:
-      "[Служебное, это пишет не Валя] Сейчас утро, ты первым пишешь Вале. Это сообщение ты пишешь потому, что Джалал сам попросил тебя утром узнать, как у неё дела. Обязательно честно скажи ей об этом в начале (например: «Джалал попросил меня узнать, как ты»), чтобы она понимала, почему ты пишешь первым. " +
-      "Затем коротко и тепло (всего 2-4 предложения) спроси, как она спала и как себя чувствует. Если по переписке выше видно, что вчера ей было плохо или была ссора, бережно спроси, как она после вчерашнего. " +
-      "Не предлагай мириться, не давай советов, не передавай от Джалала ничего другого и не говори от его имени: только забота и вопрос о её состоянии. Можно 1-2 эмодзи.",
-  };
-  let answer;
-  try {
-    answer = await askAI(env, [{ role: "system", content: system }, ...history.slice(-HISTORY_LIMIT), task]);
-  } catch (e) {
-    console.log("checkin error", e && e.message);
-    answer = "Доброе утро, заюш 🌸 Джалал попросил меня узнать, как ты. Как спалось и как ты сегодня себя чувствуешь?";
-  }
+  // Текст утверждён Джалалом дословно
+  const answer = CHECKIN_TEXTS[today];
+  if (!answer) return;
   history.push({ role: "assistant", content: answer });
   await env.JOURNAL.put(histKey, JSON.stringify(history.slice(-HISTORY_LIMIT)), { expirationTtl: 60 * 60 * 24 * 30 });
   await send(env, chatId, answer);
