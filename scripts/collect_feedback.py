@@ -28,7 +28,7 @@ def api(method, **params):
 
 
 def from_worker(url, key):
-    req = urllib.request.Request(url.rstrip("/") + "/feedback", headers={"X-Key": key})
+    req = urllib.request.Request(url.rstrip("/") + "/feedback", headers={"X-Key": key, "User-Agent": "valya-journal-collector/1.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         remote = json.load(r)
     feedback = json.loads(FB_FILE.read_text()) if FB_FILE.exists() else {"issues": {}}
