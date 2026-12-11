@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Валин журнал №4</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: детский журнал из 2016-го, выросший вместе с читательницей — весёлый, яркий, но умный
+   IDEA: настоящий глянцевый номер: обложка с наклейками, статьи-развороты, «вопрос на засыпку», страница заданий по линии отреза
+   PICTURE: обложка-коллаж с Землёй, зондом и наклейками; к каждой статье свой рисунок; задания сами по себе картинки
+   COLOUR and TYPE: розовый ведёт (по просьбе Вали), сливовый для контура, жёлтые наклейки; Rubik жирный + рукописный Caveat
+   LAYOUT: обложка, развороты с чередованием сторон и цветных полос, «Задачник» с баллами, диплом в конце */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1f0d1a);--ink:light-dark(#3a1030,#ffe8f2);--soft:light-dark(#8a5a78,#d9a9c4);--card:light-dark(#ffffff,#2d1426);--aqua:#ffc6dd;--sun:#ffd23f;--pink:#e8337a;--hot:#ff7eb3;--lil:light-dark(#fbe6ff,#2a1230);--mint:light-dark(#ffe8f1,#2a1022);--line:light-dark(#3a1030,#ffe8f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:70px}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:900}
+p{margin:0 0 .9em;max-width:62ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hand{font-family:Caveat,cursive;font-weight:700}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{background:var(--hot);color:#3a1030;position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff55 2px,transparent 2.5px) 0 0/22px 22px}
+.cover .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+.mast{font-weight:900;font-size:clamp(52px,10vw,118px);line-height:.9;color:#fff;-webkit-text-stroke:3px #3a1030;paint-order:stroke fill;text-shadow:6px 6px 0 #3a1030}
+.issue{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.issue span{background:#3a1030;color:#fff;border-radius:8px;padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap}
+.heads{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.heads a{color:#3a1030;text-decoration:none;display:block;background:#fff;border:3px solid #3a1030;border-radius:14px;padding:8px 14px;font-weight:800;box-shadow:4px 4px 0 #3a1030;transition:transform .15s}
+.heads a:hover{transform:translate(-2px,-2px)}
+.heads small{display:block;font-weight:600;color:#5a587a;font-size:13px}
+.heroBox{position:relative}
+.hero{width:100%;aspect-ratio:1/1;display:block;overflow:hidden;border:4px solid #3a1030;border-radius:28px;box-shadow:8px 8px 0 #3a1030}
+.stk{position:absolute;display:grid;place-items:center;text-align:center;font-weight:900;color:#3a1030;line-height:1.05;border:3px solid #3a1030}
+.s1{width:118px;height:118px;border-radius:50%;background:var(--sun);top:-14px;right:-8px;transform:rotate(12deg);font-size:15px;padding:10px}
+.s1 b{font-size:34px;display:block}
+.s2{left:-10px;bottom:22px;background:var(--pink);color:#fff;border-radius:12px;padding:8px 12px;transform:rotate(-8deg);font-size:15px}
+@media(max-width:700px){.cover .wrap{grid-template-columns:1fr}.heroBox{max-width:440px;margin:10px auto 0;width:100%}.s1{width:96px;height:96px;font-size:13px}.s1 b{font-size:26px}}
+.hello{background:#3a1030;color:#ffe8f2}
+.hello .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hello p{margin:0;flex:1 1 320px;font-size:18px}
+.hello .hand{font-size:30px;color:var(--sun);flex:none}
+</style>
+<header class="band cover">
+ <div class="wrap">
+  <div>
+   <div class="mast">Валин<br>журнал</div>
+   <div class="issue"><span>Выпуск №4</span><span>11 декабря 2026</span><span>Выходит в пн, ср и пт</span></div>
+   <ul class="heads">
+    <li><a href="#coral">Мама и дочка нашли коралл с футбольное поле<small>Новости мира</small></a></li>
+    <li><a href="#looms">В новый музей едут на плетёных тележках<small>Дизайн</small></a></li>
+    <li><a href="#moon">В сочельник — самая большая Луна года<small>Отметь в календаре</small></a></li>
+    <li><a href="#tasks">Кроссворд, «правда или ложь», числовой шифр<small>Задачник</small></a></li>
+   </ul>
+  </div>
+  <div class="heroBox">
+   <svg class="hero" viewBox="0 0 400 400" role="img" aria-label="Под водой огромный розовый коралл, над ним плывут две аквалангистки с рулеткой, вокруг рыбки">
+<defs><linearGradient id="hW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe6ef"/><stop offset=".55" stop-color="#4fb3c8"/><stop offset="1" stop-color="#2a6f93"/></linearGradient>
+<linearGradient id="hC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e8337a"/></linearGradient>
+<linearGradient id="hC2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#f08a5d"/></linearGradient>
+<linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#hW)"/>
+<g fill="url(#hR)"><path d="M60 0 L100 0 L60 260 L20 260Z"/><path d="M180 0 L210 0 L200 240 L160 240Z"/><path d="M300 0 L346 0 L360 250 L320 250Z"/></g>
+<path d="M0 26 Q50 14 100 26 T200 26 T300 26 T400 26" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+<path d="M0 340 Q100 322 200 336 T400 330 V400 H0Z" fill="#f6dcb0" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M30 344 Q24 300 52 288 Q60 262 90 266 Q104 240 134 250 Q152 226 184 238 Q206 220 232 236 Q262 222 280 246 Q312 238 324 264 Q356 266 360 296 Q378 312 372 344Z" fill="url(#hC)"/>
+<path d="M300 344 Q300 318 322 312 Q346 312 352 334 Q356 344 352 344Z" fill="url(#hC2)"/>
+<path d="M40 344 Q38 324 56 320 Q72 322 74 344Z" fill="url(#hC2)"/></g>
+<g fill="#fff" opacity=".45"><ellipse cx="120" cy="262" rx="22" ry="6" transform="rotate(-12 120 262)"/><ellipse cx="210" cy="246" rx="26" ry="6"/><ellipse cx="300" cy="258" rx="18" ry="5" transform="rotate(10 300 258)"/></g>
+<g fill="#c21f63" opacity=".55"><circle cx="90" cy="300" r="5"/><circle cx="130" cy="290" r="4"/><circle cx="170" cy="306" r="5"/><circle cx="214" cy="284" r="4"/><circle cx="250" cy="304" r="5"/><circle cx="296" cy="290" r="4"/><circle cx="330" cy="314" r="4"/><circle cx="110" cy="324" r="4"/><circle cx="196" cy="326" r="4"/><circle cx="280" cy="326" r="4"/></g>
+<path d="M60 214 H330" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+<path d="M60 214 H330" stroke="#3a1030" stroke-width="1.6" stroke-dasharray="3 9"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(66 196) rotate(-8)"><path d="M-46 4 L-62 -6 L-60 12Z" fill="#3a1030"/><ellipse cx="-20" cy="2" rx="28" ry="9" fill="#ff7eb3"/><rect x="-30" y="-12" width="22" height="9" rx="4" fill="#ffd23f"/><circle cx="12" cy="-2" r="11" fill="#ffd9c2"/><rect x="8" y="-8" width="12" height="8" rx="3" fill="#bdeef5"/><path d="M4 8 L16 18" fill="none" stroke-width="4"/></g>
+<g transform="translate(330 196) rotate(8) scale(-1 1)"><path d="M-46 4 L-62 -6 L-60 12Z" fill="#3a1030"/><ellipse cx="-20" cy="2" rx="28" ry="9" fill="#e8337a"/><rect x="-30" y="-12" width="22" height="9" rx="4" fill="#ffd23f"/><circle cx="12" cy="-2" r="11" fill="#ffd9c2"/><rect x="8" y="-8" width="12" height="8" rx="3" fill="#bdeef5"/><path d="M4 8 L16 18" fill="none" stroke-width="4"/></g>
+<g transform="translate(250 110)"><path d="M-20 0 Q0 -16 20 0 Q0 16 -20 0Z" fill="#ffd23f"/><path d="M20 0 L32 -10 L32 10Z" fill="#ffd23f"/><circle cx="-10" cy="-2" r="2.5" fill="#3a1030"/></g>
+<g transform="translate(130 80) scale(.8)"><path d="M-20 0 Q0 -16 20 0 Q0 16 -20 0Z" fill="#ff7eb3"/><path d="M20 0 L32 -10 L32 10Z" fill="#ff7eb3"/><circle cx="-10" cy="-2" r="2.5" fill="#3a1030"/></g>
+<g transform="translate(330 140) scale(.6)"><path d="M-20 0 Q0 -16 20 0 Q0 16 -20 0Z" fill="#fff"/><path d="M20 0 L32 -10 L32 10Z" fill="#fff"/><circle cx="-10" cy="-2" r="2.5" fill="#3a1030"/></g></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.5" opacity=".85"><circle cx="92" cy="166" r="5"/><circle cx="100" cy="146" r="3.5"/><circle cx="96" cy="128" r="2.5"/><circle cx="306" cy="168" r="4"/><circle cx="312" cy="150" r="3"/></g>
+</svg>
+   <div class="stk s1"><span><b>20</b>заданий внутри</span></div>
+   <div class="stk s2">+ 3 вопроса ПДД для заюш</div>
+  </div>
+ </div>
+</header>
+
+<section class="band hello"><div class="wrap"><div class="hand">Привет, Валя!</div><p>Пятница, ура! В этом номере мама с дочкой находят коралл длиной с футбольное поле, в новый музей в Абу-Даби гостей везут на плетёных тележках, а древние мореходы катают валлаби на лодках. Ещё — Нобелевка за белок из водоросли, мультик про сёрфинг и любовь и Луна, которая в сочельник будет самой большой в году. В задачнике — кроссворд, «правда или ложь», «найди пару» и числовой шифр. А в конце — три вопроса ПДД.</p></div></section>
+
+<style>
+.art{border-bottom:3px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.art:nth-of-type(4n+1){background:var(--mint)}.art:nth-of-type(4n+3){background:var(--lil)}
+.art .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.art.flip .pic{order:-1}
+.kick{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:12px;transform:rotate(-2deg)}
+.art h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px}
+.pic{width:100%;aspect-ratio:4/3;border-radius:22px;display:block;overflow:hidden;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding:0;list-style:none}
+.facts li{background:var(--sun);color:#3a1030;border-radius:10px;padding:4px 12px;font-weight:600;font-size:15px}
+.quiz{margin:18px 0 8px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 16px;position:relative}
+.quiz::before{content:"Вопрос на засыпку";position:absolute;top:-14px;left:14px;background:var(--hot);color:#3a1030;font-weight:800;font-size:13px;border-radius:8px;padding:2px 10px}
+.quiz p{font-weight:600;margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px;cursor:pointer;font-weight:600;text-align:left}
+.opts button.ok{background:#3ccf8e;border-color:#3ccf8e;color:#08261a}
+.opts button.no{background:var(--pink);border-color:var(--pink);color:#fff}
+.verdict{font-family:Caveat,cursive;font-size:24px;min-height:30px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.vote button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.vote button[aria-pressed=true].like{background:var(--pink);border-color:var(--pink);color:#fff}
+.vote button[aria-pressed=true].nope{background:var(--soft);border-color:var(--soft);color:var(--bg)}
+.src{font-size:13px;color:var(--soft);margin:0}
+.src a{color:inherit}
+@media(max-width:700px){.art .wrap{grid-template-columns:1fr}.pic{order:-1}.art.flip .pic{order:-1}}
+</style>
+
+<article class="band art" id="coral" data-t="Мир: рекордный коралл">
+ <div class="wrap">
+  <div>
+   <span class="kick">Новости мира</span>
+   <h2>Мама и дочка нашли коралл длиной с футбольное поле</h2>
+   <p>Джен Поуп и её дочь Софи ныряли у города Кэрнс на Большом Барьерном рифе в Австралии: Софи помогала большой народной «переписи рифа», где обычные дайверы фотографируют кораллы для учёных. И тут под ними оказалась одна огромная бугристая глыба кораллов вида Pavona clavus. Точное место держат в секрете, чтобы туда не нагрянули толпы.</p>
+   <p>В январе коралл обмерили рулетками и дронами и собрали его 3D-модель вместе с робототехниками из Квинслендского технологического университета. Получилось примерно 111 метров в длину и 60 в ширину. По длине это самый длинный коралл из всех, что когда-либо измеряли: прошлый рекордсмен с Соломоновых островов был около 32 метров. Учёный из Австралийского института морских наук считает, что ему как минимум пара сотен лет. Осталось проверить ДНК: вдруг это несколько колоний, которые срослись.</p>
+   <ul class="facts"><li>~111 × 60 м</li><li>200+ лет</li></ul>
+   <div class="quiz" data-q="coral"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://a-z-animals.com/articles/great-barrier-reef-largest-coral-mother-daughter/">A-Z Animals</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Длинный розовый коралл на песчаном дне, над ним дрон-подводник и жёлтая рулетка с надписью 111 метров">
+<defs><linearGradient id="cW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0f4"/><stop offset="1" stop-color="#5fb8cc"/></linearGradient>
+<linearGradient id="cC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2dc"/><stop offset="1" stop-color="#e8337a"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#cW)"/>
+<g fill="#fff" opacity=".35"><path d="M40 0 H70 L40 200 H10Z"/><path d="M200 0 H224 L214 190 H186Z"/><path d="M320 0 H352 L366 200 H330Z"/></g>
+<path d="M0 250 Q100 236 200 246 T400 242 V300 H0Z" fill="#f6dcb0" stroke="#3a1030" stroke-width="3"/>
+<path d="M24 254 Q20 222 44 214 Q52 192 80 198 Q94 176 122 186 Q140 166 168 178 Q190 162 214 176 Q240 160 262 180 Q290 170 304 192 Q336 190 344 214 Q372 222 376 254Z" fill="url(#cC)" stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="#fff" opacity=".45"><ellipse cx="104" cy="196" rx="18" ry="5" transform="rotate(-14 104 196)"/><ellipse cx="200" cy="180" rx="22" ry="5"/><ellipse cx="290" cy="190" rx="16" ry="4" transform="rotate(12 290 190)"/></g>
+<g fill="#c21f63" opacity=".55"><circle cx="70" cy="226" r="4"/><circle cx="110" cy="214" r="4"/><circle cx="150" cy="230" r="4"/><circle cx="190" cy="206" r="4"/><circle cx="230" cy="228" r="4"/><circle cx="270" cy="210" r="4"/><circle cx="310" cy="232" r="4"/><circle cx="340" cy="224" r="3"/></g>
+<path d="M24 140 H376" stroke="#ffd23f" stroke-width="8" stroke-linecap="round"/>
+<path d="M24 140 H376" stroke="#3a1030" stroke-width="1.6" stroke-dasharray="2 10"/>
+<g stroke="#3a1030" stroke-width="2.5"><path d="M24 128 V152 M376 128 V152" fill="none"/></g>
+<g transform="translate(200 104)"><rect x="-58" y="-18" width="116" height="36" rx="10" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="20" fill="#3a1030">≈ 111 м</text></g>
+<g transform="translate(320 60)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-22" y="-8" width="44" height="16" rx="6" fill="#ff7eb3"/><path d="M-30 -14 H-14 M14 -14 H30" fill="none" stroke-width="3"/><path d="M-22 -8 V-14 M22 -8 V-14" fill="none"/><circle cx="0" cy="12" r="5" fill="#bdeef5"/></g>
+<g transform="translate(70 70)" stroke="#3a1030" stroke-width="2"><path d="M-16 0 Q0 -12 16 0 Q0 12 -16 0Z" fill="#ffd23f"/><path d="M16 0 L26 -8 L26 8Z" fill="#ffd23f"/><circle cx="-8" cy="-2" r="2" fill="#3a1030"/></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.2" opacity=".85"><circle cx="110" cy="50" r="4"/><circle cx="116" cy="34" r="3"/><circle cx="250" cy="60" r="3"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="balloon" data-t="Космос: телескоп на воздушном шаре">
+ <div class="wrap">
+  <div>
+   <span class="kick">Космос</span>
+   <h2>Телескоп на воздушном шаре ждёт погоды в Антарктиде</h2>
+   <p>NASA открыло новый «воздушно-шаровой» сезон в Антарктиде. Там, на краю света, огромные шары из тонкой плёнки поднимают научные приборы почти к границе космоса, а летом ветер вокруг Южного полюса водит их по кругу, и полёт может длиться несколько дней.</p>
+   <p>Главный пассажир сезона — телескоп EXCITE. Он будет изучать атмосферы экзопланет, то есть планет у других звёзд: из чего состоит их воздух и какая там погода. 4 декабря его подвесили на кран с гордым именем «Босс» и проверили, может ли он работать и выходить на связь без внешнего питания. Проверку он прошёл, и теперь команда ждёт тихой погоды для старта.</p>
+   <ul class="facts"><li>Телескоп EXCITE</li><li>Полёт вокруг Южного полюса</li></ul>
+   <div class="quiz" data-q="balloon"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.nasa.gov/blogs/scientific-balloons/2026/12/09/nasa-kicks-off-2026-2027-antarctic-balloon-season/">NASA</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Над антарктическим льдом висит огромный белый воздушный шар, на тросе под ним телескоп, внизу пингвин">
+<defs><linearGradient id="aS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc6dd"/><stop offset="1" stop-color="#fff2f7"/></linearGradient>
+<radialGradient id="aB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1e6ee"/><stop offset="1" stop-color="#cdb8c8"/></radialGradient>
+<linearGradient id="aI" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8eef5"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#aS)"/>
+<circle cx="70" cy="60" r="22" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/>
+<path d="M200 22 C258 22 290 64 276 104 C266 132 230 148 200 156 C170 148 134 132 124 104 C110 64 142 22 200 22Z" fill="url(#aB)" stroke="#3a1030" stroke-width="3.5"/>
+<path d="M200 22 C186 60 186 120 200 156 M200 22 C214 60 214 120 200 156 M150 40 C160 80 176 130 200 156 M250 40 C240 80 224 130 200 156" fill="none" stroke="#cdb8c8" stroke-width="2"/>
+<ellipse cx="168" cy="58" rx="14" ry="22" fill="#fff" transform="rotate(20 168 58)"/>
+<path d="M200 156 V210" stroke="#3a1030" stroke-width="2.5"/>
+<g transform="translate(200 222)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><rect x="-26" y="-12" width="52" height="26" rx="4" fill="#ff7eb3"/><rect x="-38" y="-6" width="12" height="16" fill="#5fc8c3"/><rect x="26" y="-6" width="12" height="16" fill="#5fc8c3"/><circle cx="0" cy="1" r="8" fill="#3a1030"/><circle cx="-2" cy="-1" r="3" fill="#fff"/></g>
+<path d="M0 262 Q60 246 130 256 T260 250 T400 254 V300 H0Z" fill="url(#aI)" stroke="#3a1030" stroke-width="3"/>
+<path d="M300 262 L326 236 L352 262Z" fill="#fff" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"/>
+<g transform="translate(80 262)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><ellipse cx="0" cy="-16" rx="12" ry="18" fill="#3a1030"/><ellipse cx="0" cy="-12" rx="8" ry="13" fill="#fff"/><circle cx="-4" cy="-26" r="1.8" fill="#fff" stroke="none"/><circle cx="4" cy="-26" r="1.8" fill="#fff" stroke="none"/><path d="M-3 -21 L3 -21 L0 -16Z" fill="#ffd23f" stroke-width="1.5"/><path d="M-6 2 H-1 M1 2 H6" stroke="#ffd23f" stroke-width="3"/></g>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M330 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="looms" data-t="Дизайн: тележки Хеллы Йонгериус">
+ <div class="wrap">
+  <div>
+   <span class="kick">Дизайн</span>
+   <h2>В новый музей гостей везут на плетёных тележках</h2>
+   <p>Помнишь музей Гуггенхайма в Абу-Даби из первого номера, который ждали двадцать лет? Сегодня, 11 декабря, он впускает первых посетителей. И от парковки к входу их будут возить не обычные электрокары, а десять «арт-тележек» голландской дизайнерки Хеллы Йонгериус. Она назвала их «Орбитальные станки».</p>
+   <p>Корпуса у тележек сплетены вручную, а солнечные батареи вплетены прямо в ткань: тележки едут на энергии солнца по овальной дорожке. Для них Хелла придумала новый ткацкий станок с третьей нитью, которая позволяет плести объёмные формы. Помогали ей мастерицы из Дома ремёсел Абу-Даби: они научили её традиционному бедуинскому плетению ас-саду. А ещё у тележек есть флажки и плетёные чехлы на руль — привет старинным повозкам.</p>
+   <ul class="facts"><li>10 тележек</li><li>Едут на солнце</li></ul>
+   <div class="quiz" data-q="looms"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.wallpaper.com/design-interiors/hella-jongerius-moving-sculptures-guggenheim-abu-dhabi">Wallpaper*</a>, <a href="https://www.thenationalnews.com/news/uae/2026/12/08/guggenheim-abu-dhabi-officially-opened-by-sheikh-khaled/">The National</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Плетёная розово-жёлтая тележка с флажком и солнечными батареями едет на фоне белых конусов музея, сверху солнце">
+<defs><linearGradient id="lS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6a8"/><stop offset="1" stop-color="#ffe9f2"/></linearGradient>
+<linearGradient id="lM" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9cdd6"/></linearGradient>
+<pattern id="lW" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#ff7eb3"/><path d="M0 7 H14" stroke="#ffd23f" stroke-width="5"/><path d="M7 0 V7" stroke="#e8337a" stroke-width="5"/></pattern></defs>
+<rect width="400" height="300" fill="url(#lS)"/>
+<g stroke="#ffd23f" stroke-width="4" stroke-linecap="round"><path d="M336 18 V30 M336 86 V98 M296 58 H308 M364 58 H376 M308 30 L316 38 M364 30 L356 38"/></g>
+<circle cx="336" cy="58" r="20" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M30 196 L70 70 L110 196Z" fill="url(#lM)"/><path d="M96 196 L150 40 L204 196Z" fill="url(#lM)"/><path d="M190 196 L230 96 L270 196Z" fill="url(#lM)"/><rect x="20" y="150" width="260" height="46" fill="#f2ece8"/></g>
+<g stroke="#cdb8c8" stroke-width="2"><path d="M40 166 H270 M40 180 H270"/></g>
+<path d="M0 230 H400 V300 H0Z" fill="#c9b6a6" stroke="#3a1030" stroke-width="3"/>
+<path d="M0 262 H400" stroke="#fff" stroke-width="3" stroke-dasharray="20 14"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M150 146 Q150 120 176 120 H290 Q318 120 318 146 V218 H150Z" fill="url(#lW)"/>
+<path d="M164 120 Q234 96 304 120" fill="none" stroke-width="3"/>
+<rect x="172" y="104" width="124" height="14" rx="4" fill="#3a6fb0"/>
+<path d="M190 104 V118 M212 104 V118 M234 104 V118 M256 104 V118 M278 104 V118" stroke="#9fd4ff" stroke-width="1.5"/>
+<path d="M300 120 V70" fill="none"/><path d="M300 70 L330 80 L300 90Z" fill="#ffd23f"/>
+<circle cx="182" cy="226" r="18" fill="#3a1030"/><circle cx="182" cy="226" r="7" fill="#ffd23f"/>
+<circle cx="288" cy="226" r="18" fill="#3a1030"/><circle cx="288" cy="226" r="7" fill="#ffd23f"/>
+<circle cx="168" cy="160" r="10" fill="#ffd23f"/><path d="M160 160 H176 M168 152 V168" stroke-width="2"/></g>
+<ellipse cx="234" cy="134" rx="40" ry="6" fill="#fff" opacity=".35"/>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="hemp" data-t="Архитектура: дом из конопли">
+ <div class="wrap">
+  <div>
+   <span class="kick">Архитектура</span>
+   <h2>Дом из конопли и извести вышел в финал «Дома года»</h2>
+   <p>Британский институт архитекторов RIBA каждый год выбирает лучший новый частный дом страны, а телеканал Channel 4 снимает про финалистов передачу. В эту среду объявили третьего из пяти финалистов — небольшой дом в районе Форест-Гейт на востоке Лондона. Раньше на этом месте, в глубине квартала, стоял заброшенный гараж.</p>
+   <p>Архитектор Кэти Карран построила его из блоков «хемпкрит»: это прессованная техническая конопля, смешанная с известью. Такой материал тёплый, «дышит» и считается углеродно-нейтральным. Три этажа делают его самым высоким зданием из хемпкрита в Великобритании. Снаружи — тёмное дерево и нежно-розовый кирпич, внутри — дуб, кремовые стены и пудрово-розовая плитка в ванной. Жюри назвало дом «незаметной жемчужиной». Победителя покажут до Рождества.</p>
+   <ul class="facts"><li>3 этажа</li><li>Финалист 3 из 5</li></ul>
+   <div class="quiz" data-q="hemp"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.wallpaper.com/architecture/residential/hempcrete-mewshouse-cathie-curran-shortlisted-2026-riba-house-of-the-year">Wallpaper*</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Узкий трёхэтажный дом: внизу розовый кирпич, выше тёмные деревянные панели, рядом стопка светлых блоков из конопли и извести">
+<defs><linearGradient id="mS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0ec"/><stop offset="1" stop-color="#fff6ea"/></linearGradient>
+<pattern id="mB" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#f7a8c4"/><path d="M0 12 H24 M12 0 V6 M0 6 H24 M24 6 V12 M0 6 V12" stroke="#d57a9c" stroke-width="1.5"/></pattern>
+<linearGradient id="mT" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b3a3a"/><stop offset="1" stop-color="#4a2228"/></linearGradient>
+<linearGradient id="mH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2e6c8"/><stop offset="1" stop-color="#d9c79c"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#mS)"/>
+<g fill="#fff" stroke="#3a1030" stroke-width="2.5"><path d="M30 70 Q40 54 60 60 Q74 46 92 58 Q108 56 108 70Z"/><path d="M300 50 Q310 36 328 42 Q342 30 358 42 Q372 42 372 54Z"/></g>
+<path d="M0 260 H400 V300 H0Z" fill="#b8e0a0" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<rect x="110" y="60" width="140" height="200" fill="url(#mT)"/>
+<path d="M134 60 V200 M158 60 V200 M182 60 V200 M206 60 V200 M230 60 V200" stroke="#83505a" stroke-width="2"/>
+<rect x="110" y="200" width="140" height="60" fill="url(#mB)"/>
+<rect x="104" y="52" width="152" height="10" fill="#3a1030"/>
+<rect x="128" y="80" width="40" height="46" rx="3" fill="#ffe9a8"/><rect x="192" y="80" width="40" height="46" rx="3" fill="#ffe9a8"/>
+<rect x="128" y="142" width="104" height="42" rx="3" fill="#ffe9a8"/>
+<path d="M180 142 V184" stroke-width="2"/>
+<rect x="196" y="212" width="34" height="48" rx="3" fill="#3a1030"/><circle cx="222" cy="238" r="2.5" fill="#ffd23f"/>
+<rect x="126" y="214" width="50" height="28" rx="3" fill="#ffe9a8"/></g>
+<g fill="#fff" opacity=".45"><rect x="132" y="84" width="8" height="38"/><rect x="196" y="84" width="8" height="38"/></g>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round">
+<rect x="276" y="232" width="44" height="28" fill="url(#mH)"/><rect x="320" y="232" width="44" height="28" fill="url(#mH)"/><rect x="298" y="204" width="44" height="28" fill="url(#mH)"/>
+<g fill="#c9b37a" stroke="none"><circle cx="288" cy="242" r="2"/><circle cx="304" cy="250" r="2"/><circle cx="336" cy="244" r="2"/><circle cx="350" cy="252" r="2"/><circle cx="314" cy="214" r="2"/><circle cx="328" cy="222" r="2"/></g></g>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linecap="round" fill="#3ccf8e"><path d="M60 260 V196" fill="none"/><path d="M60 214 Q40 206 36 190 Q54 194 60 210Z"/><path d="M60 206 Q80 196 84 180 Q66 186 60 202Z"/><path d="M60 196 Q52 178 60 164 Q68 178 60 196Z"/></g>
+<g transform="translate(318 180)"><rect x="-62" y="-14" width="124" height="24" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#3a1030">конопля + известь</text></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="nobel" data-t="Наука: Нобелевская премия">
+ <div class="wrap">
+  <div>
+   <span class="kick">Наука</span>
+   <h2>Нобелевку по медицине дали за белок из водоросли</h2>
+   <p>10 декабря, в день памяти Альфреда Нобеля, в Концертном зале Стокгольма лауреатам вручают медали и дипломы. Премию по медицине в этом году получили трое: Петер Хегеманн, Георг Нагель и Карл Дейссерот — за оптогенетику. Хегеманн и Нагель нашли в «глазке» крошечной зелёной водоросли белок, который реагирует на свет. А Дейссерот догадался встроить его в нервные клетки мышей — и включать и выключать их вспышками света, как лампочки.</p>
+   <p>Теперь учёные могут «зажечь» нужную группу клеток мозга и посмотреть, за что она отвечает. А некоторым людям с болезнью сетчатки такая технология уже помогла частично вернуть зрение. Премию по физике дали Фрэнсису Халзену за IceCube — кубический километр льда в Антарктиде с тысячами датчиков, который ловит неуловимые частицы из далёких галактик. А по химии — Анри Кагану и Кэнсо Соаи за разгадку того, почему почти все «кирпичики жизни» бывают только «левыми» или только «правыми».</p>
+   <ul class="facts"><li>3 лауреата по медицине</li><li>Стокгольм, 10 декабря</li></ul>
+   <div class="quiz" data-q="nobel"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencenews.org/article/nobel-2026-physics-chemistry-medicine">Science News</a>, <a href="https://www.nobelprize.org/ceremonies/nobel-prize-award-ceremony-2026/">nobelprize.org</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Большая золотая медаль, рядом зелёная водоросль с красным глазком, на неё падает луч света">
+<defs><radialGradient id="nG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#d88a12"/></radialGradient>
+<radialGradient id="nA" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#c9f7c0"/><stop offset="1" stop-color="#3ccf8e"/></radialGradient>
+<linearGradient id="nL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd0ff" stop-opacity=".9"/><stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/></linearGradient></defs>
+<rect width="400" height="300" fill="#fbe6ff"/>
+<g fill="#f3d0f5"><circle cx="40" cy="40" r="8"/><circle cx="370" cy="260" r="8"/><circle cx="370" cy="40" r="8"/><circle cx="40" cy="260" r="8"/></g>
+<circle cx="140" cy="150" r="96" fill="#3a1030" opacity=".15" transform="translate(6 6)"/>
+<circle cx="140" cy="150" r="96" fill="url(#nG)" stroke="#3a1030" stroke-width="4"/>
+<circle cx="140" cy="150" r="78" fill="none" stroke="#b8730e" stroke-width="3"/>
+<path d="M112 196 Q108 166 120 150 Q112 136 118 120 Q126 102 146 102 Q166 104 168 124 Q170 132 176 140 Q170 142 168 146 Q172 152 166 154 Q168 162 160 164 Q156 176 140 176 Q138 188 142 196Z" fill="#e6a521" stroke="#b8730e" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="108" cy="104" rx="20" ry="10" fill="#fff" opacity=".55" transform="rotate(-35 108 104)"/>
+<path d="M392 20 L300 130 L340 150Z" fill="url(#nL)"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M290 150 Q270 196 300 236 Q326 262 348 230 Q368 196 344 156 Q318 124 290 150Z" fill="url(#nA)"/>
+<path d="M302 142 Q290 110 300 86 M318 136 Q320 106 336 86" fill="none" stroke-width="2.5"/>
+<circle cx="318" cy="172" r="10" fill="#e8337a"/>
+<circle cx="318" cy="210" r="12" fill="#2fa06c" stroke-width="2"/></g>
+<circle cx="314" cy="168" r="3" fill="#fff"/>
+<ellipse cx="300" cy="186" rx="6" ry="14" fill="#fff" opacity=".45" transform="rotate(-20 300 186)"/>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M260 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M60 262l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="waves" data-t="Кино: мультфильм In Waves">
+ <div class="wrap">
+  <div>
+   <span class="kick">Кино</span>
+   <h2>Сегодня на Netflix — мультик про сёрфинг и любовь</h2>
+   <p>С 11 декабря на Netflix выходит полнометражный мультфильм «In Waves» («На волнах»). Это не детская сказка, а настоящая история художника Эй-Джея Данго: он сам нарисовал о ней графический роман. Застенчивый подросток Эй-Джей катается на скейте и рисует, а на школьной дискотеке знакомится с сёрфингисткой Кристен. Она ставит его на доску и рассказывает о гавайской истории сёрфинга — и между ними начинается любовь.</p>
+   <p>Режиссёр — Фыонг Май Нгуен, и это её первый полный метр. Мультфильмом открывали «Неделю критики» на Каннском фестивале, его уже называют претендентом на «Оскар». Озвучивают Уилл Шарп и Стефани Сю — та самая актриса из «Всё везде и сразу». Длится 1 час 31 минуту. Предупреждаем честно: история с грустным поворотом, так что приготовь плед и салфетки.</p>
+   <ul class="facts"><li>Netflix, 11 декабря</li><li>1 ч 31 мин</li></ul>
+   <div class="quiz" data-q="waves"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.netflix.com/tudum/articles/in-waves-release-date-cast-photos">Netflix Tudum</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Большая закрученная бирюзовая волна, на ней жёлтая доска для сёрфинга с сердечком, рядом карандаш">
+<defs><linearGradient id="wS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#ffe3c4"/></linearGradient>
+<linearGradient id="wW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0e6"/><stop offset="1" stop-color="#2a8fb0"/></linearGradient>
+<linearGradient id="wB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffc93c"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#wS)"/>
+<circle cx="300" cy="110" r="44" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/>
+<path d="M0 300 V180 Q40 60 150 70 Q240 80 236 150 Q232 196 190 196 Q160 196 156 170 Q154 148 176 144 Q196 144 196 164 Q206 128 168 118 Q110 108 92 190 Q100 230 160 240 Q260 250 400 220 V300Z" fill="url(#wW)" stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M40 150 Q80 84 150 84 Q210 88 222 130" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<g fill="#fff" stroke="#3a1030" stroke-width="2"><circle cx="216" cy="140" r="6"/><circle cx="228" cy="152" r="4"/><circle cx="206" cy="126" r="4"/></g>
+<path d="M0 262 Q100 250 200 262 T400 258" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+<g transform="translate(310 218) rotate(-28)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M-70 0 Q-60 -18 0 -18 Q60 -18 74 0 Q60 18 0 18 Q-60 18 -70 0Z" fill="url(#wB)"/><path d="M-60 0 H64" stroke="#e8337a" stroke-width="3"/><path d="M-6 -6 c-6 -8 6 -12 6 -4 c0 -8 12 -4 6 4 l-6 6z" fill="#e8337a" stroke-width="2"/></g>
+<g transform="translate(96 76) rotate(30)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-6" y="-40" width="12" height="70" fill="#ff7eb3"/><path d="M-6 30 L0 46 L6 30Z" fill="#ffd9a8"/><path d="M-2 40 L0 46 L2 40Z" fill="#3a1030"/><rect x="-6" y="-48" width="12" height="8" fill="#ffd23f"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="lego" data-t="Культура: выставка про Лего">
+ <div class="wrap">
+  <div>
+   <span class="kick">Культура и дизайн</span>
+   <h2>«Лего» впервые расскажет свою историю в музее</h2>
+   <p>Лондонский Музей дизайна объявил большую выставку «The Lego Exhibition: Building Worlds» — «Строим миры». Это первый раз, когда компания Lego вместе с музеем делает такую большую выставку о собственной истории. Из архивов достанут вещи за девять десятилетий, в том числе те, что никто никогда не видел.</p>
+   <p>А история такая: в 1932 году датский столяр Оле Кирк Кристиансен начал делать деревянные игрушки, а в 1958-м компания перешла на те самые пластиковые кирпичики, которые сцепляются друг с другом. Название сложили из датских слов «leg godt» — «играй хорошо». На выставке будут интерактивные станции, где можно строить самой, и работы дизайнеров, архитекторов и художников, которых вдохновило «Лего». Откроется она 31 мая 2027 года и продлится почти год — повод для весенней поездки в Лондон.</p>
+   <ul class="facts"><li>31.05.2027 – 23.04.2028</li><li>120+ стран</li></ul>
+   <div class="quiz" data-q="lego"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.wallpaper.com/design-interiors/lego-exhibition-announced-design-museum-london">Wallpaper*</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Большой розовый кирпичик-конструктор с восемью кружочками сверху, рядом деревянная уточка на колёсиках, таблички 1932 и 1958">
+<defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc4"/><stop offset="1" stop-color="#ff6fa8"/></linearGradient>
+<linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8337a"/><stop offset="1" stop-color="#b81f5e"/></linearGradient>
+<linearGradient id="gR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c2185b"/><stop offset="1" stop-color="#8e1446"/></linearGradient>
+<linearGradient id="gWd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c88a"/><stop offset="1" stop-color="#c98d4a"/></linearGradient></defs>
+<rect width="400" height="300" fill="#ffe8f1"/>
+<g fill="#ffd3e4"><rect x="20" y="20" width="30" height="30" rx="6"/><rect x="350" y="250" width="30" height="30" rx="6"/></g>
+<ellipse cx="160" cy="250" rx="130" ry="14" fill="#3a1030" opacity=".15"/>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M40 150 L160 196 L280 150 L160 104Z" fill="url(#gT)"/>
+<path d="M40 150 V220 L160 266 V196Z" fill="url(#gF)"/>
+<path d="M160 196 V266 L280 220 V150Z" fill="url(#gR)"/></g>
+<g stroke="#3a1030" stroke-width="3">
+<g transform="translate(100 150)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(160 173)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(160 127)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(220 150)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(130 138)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(190 162)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(130 162)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g>
+<g transform="translate(190 138)"><path d="M-18 -6 V6 A18 7 0 0 0 18 6 V-6" fill="#c2185b"/><ellipse cx="0" cy="-6" rx="18" ry="7" fill="#ffb3d1"/></g></g>
+<path d="M64 168 L64 206" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+<g transform="translate(320 196)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M-40 10 Q-44 -20 -10 -22 Q4 -22 8 -12 L8 -30 Q8 -54 28 -54 Q46 -54 46 -36 Q46 -24 36 -20 L48 -16 L36 -10 Q42 10 20 18 H-30 Q-40 18 -40 10Z" fill="url(#gWd)"/>
+<path d="M-24 -6 Q-6 -2 4 8" fill="none" stroke="#a06a32"/>
+<circle cx="30" cy="-40" r="3.5" fill="#3a1030"/>
+<rect x="-34" y="18" width="64" height="8" rx="3" fill="#a06a32"/>
+<circle cx="-22" cy="34" r="10" fill="#e8337a"/><circle cx="18" cy="34" r="10" fill="#e8337a"/><circle cx="-22" cy="34" r="3" fill="#fff"/><circle cx="18" cy="34" r="3" fill="#fff"/></g>
+<g font-family="Rubik,sans-serif" font-weight="900" font-size="18" fill="#3a1030"><g transform="translate(320 96) rotate(6)"><rect x="-38" y="-18" width="76" height="30" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">1932</text></g><g transform="translate(90 62) rotate(-6)"><rect x="-38" y="-18" width="76" height="30" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">1958</text></g></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="jeans" data-t="Мода: Miu Miu × Wrangler">
+ <div class="wrap">
+  <div>
+   <span class="kick">Мода</span>
+   <h2>Miu Miu сшили новые джинсы из старых</h2>
+   <p>Со вчерашнего дня, 10 декабря, в некоторых бутиках Miu Miu продаются джинсы «Cowboy Cut» — первая часть совместной коллекции с Wrangler. Главный секрет: на них не потратили ни метра новой ткани. Команда собрала настоящие винтажные джинсы Wrangler, распорола их и сшила заново.</p>
+   <p>Фасон узкий, по мотивам классической модели Wrangler 13MWZ, а вместо обычной ширинки — шнуровка крест-накрест, как на корсете или ковбойских сапогах. На заднем кармане рядом живут две нашивки: фирменная Wrangler и кожаная с вышитым логотипом Miu Miu. Впервые эти джинсы показали на парижском показе в октябре. В интернете их не продают, количество ограничено, а остальная коллекция «Upcycled» приедет в магазины в начале года.</p>
+   <ul class="facts"><li>С 10 декабря</li><li>Только в бутиках</li></ul>
+   <div class="quiz" data-q="jeans"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.wallpaper.com/fashion-beauty/wrangler-miu-miu-collaboration-jeans-ss-2027">Wallpaper*</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Синие джинсы на розовом фоне, вместо ширинки жёлтая шнуровка крест-накрест, рядом бирка">
+<defs><linearGradient id="jD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a74b8"/><stop offset=".5" stop-color="#6f97d4"/><stop offset="1" stop-color="#3e64a6"/></linearGradient></defs>
+<rect width="400" height="300" fill="#ffd6e7"/>
+<g fill="#ffc0da"><circle cx="40" cy="40" r="10"/><circle cx="360" cy="260" r="10"/><circle cx="60" cy="250" r="6"/><circle cx="350" cy="50" r="6"/></g>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M140 30 H260 L272 280 H214 L200 120 L186 280 H128Z" fill="url(#jD)"/>
+<rect x="138" y="30" width="124" height="24" fill="#5a82c4"/></g>
+<g stroke="#ffd23f" stroke-width="2" stroke-dasharray="4 4" fill="none"><path d="M144 58 H256"/><path d="M134 270 H182 M218 270 H266"/><path d="M150 60 Q170 90 196 100"/><path d="M250 60 Q230 90 204 100"/></g>
+<rect x="188" y="34" width="24" height="16" rx="3" fill="#ffd23f" stroke="#3a1030" stroke-width="2"/>
+<g stroke="#3a1030" stroke-width="1.5" fill="#ffd23f"><circle cx="194" cy="62" r="3"/><circle cx="206" cy="62" r="3"/><circle cx="194" cy="78" r="3"/><circle cx="206" cy="78" r="3"/><circle cx="194" cy="94" r="3"/><circle cx="206" cy="94" r="3"/><circle cx="194" cy="110" r="3"/><circle cx="206" cy="110" r="3"/></g>
+<g stroke="#ff7eb3" stroke-width="3.5" stroke-linecap="round"><path d="M194 62 L206 78 M206 62 L194 78 M194 78 L206 94 M206 78 L194 94 M194 94 L206 110 M206 94 L194 110"/><path d="M200 112 Q192 128 182 134 M200 112 Q210 130 222 132"/></g>
+<g transform="translate(316 120) rotate(12)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M-30 -40 H30 V40 L0 54 L-30 40Z" fill="#fff"/><circle cx="0" cy="-28" r="5" fill="#ffd6e7"/><text y="0" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="11" fill="#3a1030" stroke="none">VINTAGE</text><text y="20" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="18" fill="#e8337a" stroke="none">reborn</text></g>
+<path d="M316 74 Q300 60 284 66" fill="none" stroke="#3a1030" stroke-width="2"/>
+<path d="M160 40 V48 M240 40 V48" stroke="#3a1030" stroke-width="3"/>
+<path d="M150 70 V250" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="travel" data-t="Путешествия: как путешествуют в 2026-м">
+ <div class="wrap">
+  <div>
+   <span class="kick">Путешествия</span>
+   <h2>Три из четырёх путешественников в этом году открыли новую страну</h2>
+   <p>Сервис туристических eSIM Holafly опросил 5 220 человек, которые за последний год ездили за границу, и Euronews пересказал главное. 77% из них побывали хотя бы в одной новой для себя стране. Чаще всего впервые ехали в США, во Францию, а ещё в Австралию, Японию и Канаду.</p>
+   <p>Самые любимые страны за всю жизнь — США, Италия, Япония (поднялась на два места), Франция и Австралия. Больше всех за год вырос интерес к Китаю. В среднем люди съездили за границу 2,6 раза, а самая частая длина поездки — 5–6 дней. И 83% согласились, что путешествия — это часть того, кто они есть. На 2027-й половина опрошенных планирует Европу, а среди стран-фаворитов — Франция, Испания и Италия.</p>
+   <ul class="facts"><li>77% — новая страна</li><li>2,6 поездки в год</li></ul>
+   <div class="quiz" data-q="travel"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.euronews.com/2026/12/09/new-countries-travel-as-a-personality-trait-and-european-domination-the-state-of-tourism-i">Euronews</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Глобус с розовыми булавками, вокруг летит самолёт по пунктирной дуге, рядом жёлтый чемодан с наклейками">
+<defs><radialGradient id="tG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#bff0f4"/><stop offset="1" stop-color="#3fa7c4"/></radialGradient>
+<linearGradient id="tC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#ffc21f"/></linearGradient></defs>
+<rect width="400" height="300" fill="#fbe6ff"/>
+<path d="M40 230 Q60 40 250 40 Q370 50 370 140" fill="none" stroke="#3a1030" stroke-width="2.5" stroke-dasharray="6 8"/>
+<ellipse cx="160" cy="276" rx="100" ry="10" fill="#3a1030" opacity=".15"/>
+<circle cx="160" cy="160" r="104" fill="url(#tG)" stroke="#3a1030" stroke-width="4"/>
+<g fill="#6fdc9a" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M92 92 Q120 76 140 96 Q150 116 132 128 Q110 132 104 150 Q86 140 80 118 Q80 100 92 92Z"/><path d="M170 74 Q200 70 214 90 Q222 108 204 114 Q186 112 178 100 Q164 90 170 74Z"/><path d="M180 140 Q214 132 232 156 Q240 190 214 214 Q194 226 186 204 Q182 180 170 170 Q166 150 180 140Z"/><path d="M96 190 Q116 182 128 200 Q130 222 112 230 Q96 224 92 206Z"/></g>
+<ellipse cx="116" cy="104" rx="30" ry="14" fill="#fff" opacity=".35" transform="rotate(-30 116 104)"/>
+<g stroke="#3a1030" stroke-width="2.5"><g transform="translate(118 108)"><path d="M0 0 V-22" /><circle cx="0" cy="-26" r="7" fill="#e8337a"/></g><g transform="translate(196 92)"><path d="M0 0 V-22"/><circle cx="0" cy="-26" r="7" fill="#ff7eb3"/></g><g transform="translate(206 176)"><path d="M0 0 V-22"/><circle cx="0" cy="-26" r="7" fill="#ffd23f"/></g></g>
+<g transform="translate(330 70) rotate(30)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M-30 0 Q-30 -6 -20 -6 H24 Q34 -4 36 0 Q34 4 24 6 H-20 Q-30 6 -30 0Z" fill="#fff"/><path d="M-2 -6 L-14 -28 H-4 L12 -6Z M-2 6 L-14 28 H-4 L12 6Z" fill="#ff7eb3"/><path d="M-26 -4 L-32 -16 H-26 L-18 -5Z" fill="#ff7eb3"/></g>
+<g transform="translate(320 220)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M-14 -46 V-58 H14 V-46" fill="none" stroke-width="4"/><rect x="-40" y="-46" width="80" height="72" rx="12" fill="url(#tC)"/><path d="M-20 -46 V26 M20 -46 V26" stroke="#e0a516" stroke-width="3"/><circle cx="-24" cy="30" r="6" fill="#3a1030"/><circle cx="24" cy="30" r="6" fill="#3a1030"/><circle cx="0" cy="-16" r="10" fill="#ff7eb3" stroke-width="2"/><rect x="-34" y="0" width="22" height="14" rx="3" fill="#fff" stroke-width="2"/></g>
+<g transform="translate(70 40) rotate(-8)"><rect x="-34" y="-16" width="68" height="30" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="6" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="18" fill="#3a1030">77%</text></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="buche" data-t="Еда: рождественское полено">
+ <div class="wrap">
+  <div>
+   <span class="kick">Еда</span>
+   <h2>Самое модное «полено» этой зимы — от Louis Vuitton</h2>
+   <p>Во Франции на Рождество пекут «бюш де Ноэль» — «рождественское полено»: бисквитный рулет в креме, который украшают, как настоящую берёзовую или дубовую чурку, с «корой», грибочками из безе и веточками остролиста. Традиция пошла от старого обычая сжигать в очаге большое полено на праздник.</p>
+   <p>В этом году своё полено придумала шеф-кондитер Мэри Джордж для кафе Le Café Louis Vuitton в Нью-Йорке — оно на четвёртом этаже флагманского бутика на 57-й улице. Внутри шоколадный бисквит, снаружи шоколадный крем и монограмма бренда. Стоит торт $115, его хватает на 6–8 человек, а по кусочку не продают. Каждый день выпекают всего несколько штук — с 14 декабря до 1 января. Наша идея попроще: испечь свой рулет и украсить его вилкой, как кору.</p>
+   <ul class="facts"><li>$115</li><li>14.12 – 1.01</li></ul>
+   <div class="quiz" data-q="buche"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.wallpaper.com/entertaining/food-drink/louis-vuitton-chocolate-yule-log">Wallpaper*</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Шоколадный торт-полено на розовой тарелке, с узором коры, грибочками из безе и веточкой остролиста">
+<defs><linearGradient id="yL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4d2e"/><stop offset="1" stop-color="#4a2414"/></linearGradient>
+<radialGradient id="yE" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f6d6b0"/><stop offset=".55" stop-color="#7a3f22"/><stop offset=".62" stop-color="#f6d6b0"/><stop offset=".8" stop-color="#7a3f22"/><stop offset="1" stop-color="#4a2414"/></radialGradient></defs>
+<rect width="400" height="300" fill="#ffe8f1"/>
+<g fill="#fff" opacity=".8"><circle cx="40" cy="40" r="3"/><circle cx="120" cy="30" r="2.5"/><circle cx="300" cy="40" r="3"/><circle cx="360" cy="90" r="2.5"/><circle cx="60" cy="110" r="2.5"/></g>
+<ellipse cx="200" cy="236" rx="176" ry="34" fill="#ff7eb3" stroke="#3a1030" stroke-width="3.5"/>
+<ellipse cx="200" cy="230" rx="150" ry="24" fill="#ffc6dd"/>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M70 136 Q70 112 96 112 H306 V222 H96 Q70 222 70 198Z" fill="url(#yL)"/>
+<path d="M190 112 Q190 90 214 90 Q238 90 238 112Z" fill="url(#yL)"/>
+<ellipse cx="306" cy="167" rx="28" ry="55" fill="url(#yE)"/></g>
+<g fill="none" stroke="#2e140a" stroke-width="2.5" stroke-linecap="round"><path d="M90 140 Q150 132 200 142 T290 140"/><path d="M84 170 Q140 160 190 172 T286 168"/><path d="M90 200 Q150 192 210 202 T288 198"/></g>
+<g fill="#ffd23f" opacity=".85"><path d="M120 150l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M180 186l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M250 150l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g>
+<path d="M96 118 H300" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><g transform="translate(120 112)"><rect x="-5" y="-14" width="10" height="16" rx="3" fill="#fff6ea"/><path d="M-16 -12 Q0 -34 16 -12Z" fill="#fff"/><circle cx="-5" cy="-18" r="2.5" fill="#e8337a" stroke="none"/></g><g transform="translate(270 112)"><rect x="-4" y="-11" width="8" height="12" rx="3" fill="#fff6ea"/><path d="M-12 -9 Q0 -26 12 -9Z" fill="#fff"/></g></g>
+<g transform="translate(214 88)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M0 0 Q-20 -18 -38 -8 Q-28 -2 -30 8 Q-16 2 0 0Z" fill="#2fa06c"/><path d="M0 0 Q20 -18 38 -8 Q28 -2 30 8 Q16 2 0 0Z" fill="#2fa06c"/><circle cx="-4" cy="-6" r="6" fill="#e8337a"/><circle cx="6" cy="-4" r="6" fill="#e8337a"/><circle cx="1" cy="-13" r="6" fill="#e8337a"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="wallaby" data-t="Наука: валлаби на лодках">
+ <div class="wrap">
+  <div>
+   <span class="kick">Наука и история</span>
+   <h2>42 000 лет назад люди возили валлаби на лодках</h2>
+   <p>Археологи из Австралийского национального университета раскопали пещеру-навес на острове Фордата в Индонезии и нашли там кости двух видов валлаби — маленьких родственников кенгуру. Кости лежали в тех же слоях, что и следы первых людей на острове, а им около 42 000 лет. Работу опубликовали в журнале Science.</p>
+   <p>Загадка в том, что валлаби плавают плохо, а от тогдашней Австралии-Новой Гвинеи до острова было больше 100 километров открытого моря. Значит, их привезли люди — живыми и в таком количестве, чтобы они расплодились. Это самый древний известный случай, когда люди перевозили животных по морю: прошлый рекорд был примерно на 20 000 лет моложе. А сами островные валлаби дожили там до XVII–XIX веков.</p>
+   <ul class="facts"><li>~42 000 лет</li><li>100+ км по морю</li></ul>
+   <div class="quiz" data-q="wallaby"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.anu.edu.au/news/all-news/wallabies-the-first-animals-humans-carried-across-the-sea-42000-years-ago">Австралийский национальный университет</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Деревянная лодка-долблёнка на волнах под звёздным небом, в лодке сидит валлаби с большими ушами, вдали остров с пальмой">
+<defs><linearGradient id="vS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1d5a"/><stop offset="1" stop-color="#e06a9a"/></linearGradient>
+<linearGradient id="vSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa7c4"/><stop offset="1" stop-color="#1f5f86"/></linearGradient>
+<linearGradient id="vBoat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d4a"/><stop offset="1" stop-color="#7a4a22"/></linearGradient>
+<linearGradient id="vFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a070"/><stop offset="1" stop-color="#a66a3c"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#vS)"/>
+<g fill="#fff"><circle cx="40" cy="30" r="2"/><circle cx="110" cy="56" r="1.6"/><circle cx="180" cy="24" r="2"/><circle cx="250" cy="60" r="1.5"/><circle cx="330" cy="30" r="2"/><circle cx="370" cy="80" r="1.5"/><circle cx="70" cy="100" r="1.4"/></g>
+<path d="M300 40 a18 18 0 1 0 14 30 15 15 0 1 1 -14 -30z" fill="#fff3c4"/>
+<path d="M290 190 Q320 168 360 172 Q384 176 396 190Z" fill="#3ccf8e" stroke="#3a1030" stroke-width="2.5"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M342 178 Q340 150 350 128"/></g>
+<g fill="#2fa06c" stroke="#3a1030" stroke-width="2"><path d="M350 128 Q330 120 318 130 Q336 128 350 132Z"/><path d="M350 128 Q370 116 384 124 Q366 124 350 132Z"/><path d="M350 128 Q348 108 360 100 Q356 116 352 130Z"/></g>
+<rect x="0" y="190" width="400" height="110" fill="url(#vSea)"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M52 198 Q60 236 120 238 H250 Q300 236 316 194 Q260 206 180 206 Q110 206 52 198Z" fill="url(#vBoat)"/>
+<path d="M62 202 Q180 214 306 198" fill="none" stroke="#e8b47a" stroke-width="2.5"/>
+<path d="M280 170 L250 250" fill="none" stroke-width="4"/><path d="M250 250 Q244 268 256 270 Q266 262 252 250Z" fill="#c98d4a"/>
+<path d="M150 204 Q140 176 156 158 Q170 144 186 156 Q196 170 192 204Z" fill="url(#vFur)"/>
+<path d="M190 198 Q214 196 230 206" fill="none" stroke-width="7"/>
+<path d="M190 198 Q214 196 230 206" fill="none" stroke="#c48a58" stroke-width="3"/>
+<ellipse cx="172" cy="140" rx="16" ry="14" fill="url(#vFur)"/>
+<path d="M160 132 Q150 104 160 100 Q168 110 168 128Z" fill="url(#vFur)"/><path d="M176 128 Q180 102 190 104 Q192 116 182 132Z" fill="url(#vFur)"/>
+<path d="M160 128 Q156 112 160 106" fill="none" stroke="#ffb3c6" stroke-width="3"/><path d="M181 126 Q186 112 188 108" fill="none" stroke="#ffb3c6" stroke-width="3"/>
+<path d="M158 146 Q150 150 156 154 Q162 152 162 148Z" fill="#3a1030"/>
+<path d="M164 172 Q170 182 180 178" fill="none" stroke-width="2.5"/></g>
+<circle cx="168" cy="138" r="3" fill="#3a1030"/><circle cx="167" cy="137" r="1" fill="#fff"/>
+<ellipse cx="172" cy="182" rx="10" ry="14" fill="#f1cfa8" opacity=".6"/>
+<g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"><path d="M20 260 q12 -8 24 0 t24 0"/><path d="M300 250 q12 -8 24 0 t24 0"/><path d="M170 276 q12 -8 24 0 t24 0"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="super" data-t="Лайфстайл: суперстарики">
+ <div class="wrap">
+  <div>
+   <span class="kick">Лайфстайл</span>
+   <h2>Секрет бабушек с отличной памятью: растяжка и разные хобби</h2>
+   <p>Чешские учёные из Пражского колледжа психосоциальных исследований изучили 225 женщин от 80 до 96 лет, которые в среднем возрасте вели активный образ жизни. 58 из них оказались «суперэйджерами»: их память на события работает, как у людей 50–65 лет. Исследование вышло 7 декабря в журнале European Journal of Ageing.</p>
+   <p>Чем «суперэйджеры» отличались? Во-первых, 60% из них занимались растяжкой — йогой или тайцзи, а среди остальных только 49%. Во-вторых, времени на умственные занятия они тратили столько же, сколько другие, но занятия были разнообразнее: в среднем 3,9 вида против 3,5 — кроссворды, головоломки, чтение, музыка. Сами учёные честно предупреждают: разница небольшая, и нельзя сказать, что именно йога «делает» память. Но кроссворд в этом номере на всякий случай есть.</p>
+   <ul class="facts"><li>225 женщин 80–96 лет</li><li>3,9 вида хобби</li></ul>
+   <div class="quiz" data-q="super"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencealert.com/scientists-identify-2-key-lifestyle-traits-linked-to-exceptional-memory-in-old-age">ScienceAlert</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Розовый мозг в спортивной повязке с улыбкой, вокруг наклейки: йога, кроссворд, книга, ноты">
+<defs><radialGradient id="sB" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffd0e3"/><stop offset="1" stop-color="#ff7eb3"/></radialGradient></defs>
+<rect width="400" height="300" fill="#fbe6ff"/>
+<g fill="#f3d0f5"><circle cx="40" cy="40" r="8"/><circle cx="370" cy="260" r="8"/></g>
+<ellipse cx="200" cy="262" rx="100" ry="12" fill="#3a1030" opacity=".15"/>
+<g stroke="#3a1030" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M120 170 Q98 160 104 132 Q100 100 130 92 Q140 64 174 70 Q196 52 222 66 Q256 56 270 86 Q302 92 298 124 Q312 150 290 170 Q292 200 262 206 Q246 230 212 222 Q188 236 164 222 Q130 226 124 200 Q108 190 120 170Z" fill="url(#sB)"/>
+<path d="M200 70 Q194 100 200 124" fill="none" stroke-width="3"/><path d="M200 196 Q196 210 200 222" fill="none" stroke-width="3"/>
+<path d="M140 140 Q130 160 138 182 M262 140 Q272 160 264 182" fill="none" stroke-width="3"/>
+<path d="M112 120 Q200 94 292 120" fill="none" stroke="#ffd23f" stroke-width="14"/>
+<path d="M112 120 Q200 94 292 120" fill="none" stroke="#3a1030" stroke-width="2"/></g>
+<circle cx="174" cy="150" r="5" fill="#3a1030"/><circle cx="228" cy="150" r="5" fill="#3a1030"/>
+<path d="M186 170 Q200 182 214 170" fill="none" stroke="#3a1030" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#e8337a" opacity=".5"><circle cx="160" cy="166" r="7"/><circle cx="242" cy="166" r="7"/></g>
+<ellipse cx="150" cy="96" rx="16" ry="7" fill="#fff" opacity=".5" transform="rotate(-20 150 96)"/>
+<g font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#3a1030" stroke-linejoin="round">
+<g transform="translate(66 60) rotate(-8)"><rect x="-38" y="-14" width="76" height="26" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">йога</text></g>
+<g transform="translate(334 64) rotate(8)"><rect x="-46" y="-14" width="92" height="26" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">кроссворд</text></g>
+<g transform="translate(70 240) rotate(6)"><rect x="-38" y="-14" width="76" height="26" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">книги</text></g>
+<g transform="translate(332 236) rotate(-6)"><rect x="-40" y="-14" width="80" height="26" rx="8" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/><text y="4" text-anchor="middle">музыка</text></g></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="moon" data-t="Календарь: суперлуние в сочельник">
+ <div class="wrap">
+  <div>
+   <span class="kick">Отметь в календаре</span>
+   <h2>В сочельник взойдёт самая большая Луна года</h2>
+   <p>24 декабря случится полнолуние, а всего через семь часов Луна подойдёт к Земле на самое близкое расстояние за месяц. Поэтому это суперлуние — самая большая и самая яркая полная Луна 2026 года. В английских календарях декабрьскую полную Луну зовут «Холодной».</p>
+   <p>Точный момент полнолуния — 01:28 по Гринвичу, то есть 05:28 утра 24 декабря по Баку. Но ловить её удобнее вечером 23-го и 24-го: сразу после восхода, когда Луна низко над горизонтом, она кажется особенно огромной (на самом деле это обман зрения). Честно: на глаз суперлуние почти не отличить от обычной полной Луны, зато это идеальный повод выйти на набережную, взять что-нибудь тёплое и посмотреть на небо вдвоём.</p>
+   <ul class="facts"><li>24 декабря, 05:28 по Баку</li><li>Самая яркая в 2026-м</li></ul>
+   <div class="quiz" data-q="moon"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://skyatnightmagazine.com/news/biggest-brightest-supermoon-2026">BBC Sky at Night Magazine</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Огромная жёлтая полная Луна с кратерами над силуэтом трёх башен-пламени и морем, рядом ёлочка">
+<defs><linearGradient id="oS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c0f3c"/><stop offset="1" stop-color="#a8457f"/></linearGradient>
+<radialGradient id="oM" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffbe6"/><stop offset=".7" stop-color="#ffe9a0"/><stop offset="1" stop-color="#f5c85a"/></radialGradient>
+<radialGradient id="oGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3c4" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
+<rect width="400" height="300" fill="url(#oS)"/>
+<g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="70" r="1.6"/><circle cx="60" cy="140" r="1.5"/><circle cx="360" cy="40" r="2"/><circle cx="380" cy="120" r="1.5"/><circle cx="330" cy="160" r="1.3"/></g>
+<circle cx="200" cy="120" r="130" fill="url(#oGl)"/>
+<circle cx="200" cy="120" r="92" fill="url(#oM)" stroke="#3a1030" stroke-width="3.5"/>
+<g fill="#e8c46a" opacity=".75"><circle cx="170" cy="96" r="18"/><circle cx="230" cy="140" r="24"/><circle cx="216" cy="78" r="9"/><circle cx="160" cy="150" r="10"/><circle cx="252" cy="100" r="7"/></g>
+<ellipse cx="160" cy="70" rx="22" ry="10" fill="#fff" opacity=".5" transform="rotate(-30 160 70)"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M196 250 Q190 210 206 168 Q214 150 220 140 Q232 170 232 210 Q232 236 226 250Z" fill="#5a2a5c"/>
+<path d="M150 250 Q144 220 156 192 Q164 178 168 172 Q180 196 180 222 Q180 240 176 250Z" fill="#5a2a5c"/>
+<path d="M248 250 Q242 222 254 196 Q262 182 266 176 Q278 200 278 226 Q278 242 274 250Z" fill="#5a2a5c"/></g>
+<g fill="#ffd23f" opacity=".85"><rect x="208" y="190" width="4" height="4"/><rect x="216" y="210" width="4" height="4"/><rect x="160" y="210" width="4" height="4"/><rect x="258" y="214" width="4" height="4"/><rect x="214" y="230" width="4" height="4"/><rect x="166" y="230" width="4" height="4"/></g>
+<rect x="0" y="250" width="400" height="50" fill="#3a1648"/>
+<path d="M0 250 H400" stroke="#3a1030" stroke-width="3"/>
+<g fill="#ffe9a0" opacity=".8"><rect x="186" y="260" width="30" height="3" rx="1.5"/><rect x="176" y="272" width="50" height="3" rx="1.5"/><rect x="190" y="284" width="22" height="3" rx="1.5"/></g>
+<g transform="translate(70 250)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M0 -84 L22 -46 H12 L30 -16 H16 L36 14 H-36 L-16 -16 H-30 L-12 -46 H-22Z" fill="#2fa06c" transform="translate(0 -14)"/><rect x="-5" y="0" width="10" height="0"/><path d="M0 -104 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#ffd23f"/><g fill="#ff7eb3" stroke-width="1.5"><circle cx="-10" cy="-54" r="4"/><circle cx="12" cy="-34" r="4"/><circle cx="-16" cy="-12" r="4"/><circle cx="18" cy="-6" r="4"/></g></g>
+</svg>
+ </div>
+</article>
+<style>
+.short{background:var(--card)}
+.short h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}
+.shorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shorts>div{border:3px solid var(--line);border-radius:18px;padding:16px;background:var(--mint);box-shadow:4px 4px 0 var(--line)}
+.shorts b{display:block;font-size:18px;margin-bottom:6px}
+.shorts p{font-size:15px;margin:0}
+.shorts .src{margin-top:8px}
+@media(max-width:760px){.shorts{grid-template-columns:1fr}}
+</style>
+<style>
+.tasks{background:#ffc6dd;color:#3a1030}
+.tasks h2.big{font-size:clamp(36px,6vw,64px);color:#fff;-webkit-text-stroke:2.5px #3a1030;paint-order:stroke fill;text-shadow:4px 4px 0 #3a1030;margin-bottom:6px}
+.tasks .lead{font-weight:600;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.task{background:#fff;color:#3a1030;border:3px dashed #3a1030;border-radius:20px;padding:20px;position:relative}
+.task::after{content:"✂";position:absolute;top:-16px;right:18px;font-size:22px;background:#ffc6dd;padding:0 6px}
+.task h3{font-size:22px;margin-bottom:6px}
+.task .how{color:#5a587a;font-size:15px;margin-bottom:12px}
+.task .res{font-family:Caveat,cursive;font-size:24px;min-height:30px;margin-top:8px}
+.task .go{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#3a1030;color:#fff;font-weight:800;cursor:pointer;margin-top:10px}
+.wide{grid-column:1/-1}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.clue{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.clue span{font-size:15px}
+.cells{display:flex;gap:4px;flex-wrap:wrap}
+.cells input{width:34px;height:40px;text-align:center;font:800 18px Rubik,sans-serif;text-transform:uppercase;border:2px solid #3a1030;border-radius:6px;background:#fff;color:#3a1030;padding:0}
+.cells input.key{background:var(--hot)}
+.secret{display:flex;gap:6px;margin-top:6px}
+.secret b{width:40px;height:46px;display:grid;place-items:center;border:3px solid #3a1030;border-radius:8px;background:var(--pink);color:#fff;font-size:22px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff svg{width:100%;aspect-ratio:4/3;overflow:hidden;border:3px solid #3a1030;border-radius:12px;cursor:crosshair;display:block}
+.cnt{font-weight:800}
+.logic label{display:flex;align-items:center;gap:10px;margin:6px 0;font-weight:600}
+.logic select,.cipher input{font:600 16px Rubik,sans-serif;min-height:44px;border:2px solid #3a1030;border-radius:10px;padding:0 10px;background:#fff;color:#3a1030}
+.logic ol{padding-left:20px;margin:0 0 10px;font-size:15px}
+.code{display:flex;flex-wrap:wrap;gap:6px 14px;font:800 20px Rubik,sans-serif;margin-bottom:10px}
+.code span{white-space:nowrap}
+.abc{font-size:13px;color:#5a587a;margin-bottom:10px;line-height:1.7}
+.cipher input{width:100%}
+</style>
+<style>
+.end{background:var(--hot);color:#3a1030}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.diploma{background:#fff;border:4px solid #3a1030;border-radius:22px;padding:24px;text-align:center;box-shadow:8px 8px 0 #3a1030}
+.diploma .hand{font-size:28px;color:var(--pink)}
+.diploma .pts{font-size:64px;font-weight:900;line-height:1}
+.diploma .rank{font-weight:800;font-size:20px;margin-top:6px}
+.end h2{font-size:clamp(26px,4vw,38px);margin-bottom:10px}
+.end .go{min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#3a1030;color:#fff;font-weight:800;cursor:pointer}
+#out{display:none;margin-top:14px;background:#fff;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;border:2px solid #3a1030}
+.foot{text-align:center;font-size:14px;color:var(--soft)}
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#3a1030;color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;box-shadow:0 6px 18px #0004;z-index:5;white-space:nowrap}
+.bar b{color:var(--sun)}
+@media(max-width:700px){.end .wrap{grid-template-columns:1fr}}
+</style>
+<style>
+.pdd{background:#3a1030;color:#ffe8f2}
+.pdd .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.pdd h2{font-size:clamp(28px,4vw,42px);margin-bottom:14px}
+.pdd .kick{background:#ffd23f;color:#3a1030}
+.pdd .pic{border-color:#ff7eb3;box-shadow:6px 6px 0 #ff7eb3}
+.pdd .quiz{color:#3a1030;background:#fff;border-color:#ff7eb3}
+.pdd .quiz .opts button{color:#3a1030;border-color:#3a1030}
+.pdd .wrap+.wrap{margin-top:clamp(40px,6vw,72px)}
+.pdd .flip .pic{order:-1}
+.pdd .why{font-size:15px;margin-top:8px;color:#3a1030}
+@media(max-width:700px){.pdd .wrap{grid-template-columns:1fr}.pdd .pic{order:-1}}
+</style>
+<style>
+.cw{display:grid;grid-template-columns:repeat(11,minmax(0,34px));gap:3px;margin:6px 0 14px}
+.cw div{aspect-ratio:1/1;position:relative}
+.cw input{width:100%;height:100%;text-align:center;font:800 17px Rubik,sans-serif;text-transform:uppercase;border:2px solid #3a1030;border-radius:5px;background:#fff;color:#3a1030;padding:0}
+.cw input.bad{background:#ffd6e0}
+.cw input:disabled{background:#d8f7e7;opacity:1}
+.cw i{position:absolute;top:1px;left:3px;font:700 9px Rubik,sans-serif;font-style:normal;pointer-events:none;color:#e8337a;z-index:1}
+.cwq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;font-size:15px;margin:0;padding:0;list-style:none}
+.cwq b{color:#e8337a}
+@media(max-width:560px){.cwq{grid-template-columns:1fr}}
+.tf{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.tf li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px;font-weight:600}
+.tf li span{flex:1 1 220px}
+.tf button{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid #3a1030;background:#fff;color:#3a1030;font-weight:700;cursor:pointer}
+.tf button[aria-pressed=true]{background:#3a1030;color:#fff}
+.tf li.ok button[aria-pressed=true]{background:#3ccf8e;border-color:#3ccf8e;color:#08261a}
+.pairs label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:6px 0;font-weight:600;font-size:15px}
+.pairs select,.ncode input{font:600 16px Rubik,sans-serif;min-height:44px;border:2px solid #3a1030;border-radius:10px;padding:0 10px;background:#fff;color:#3a1030}
+.ncode .code{font-size:17px}
+.ncode .code span{background:#ffe8f1;border-radius:8px;padding:2px 8px}
+.ncode input{width:100%}
+</style>
+<section class="band short"><div class="wrap">
+ <h2>Коротко</h2>
+ <div class="shorts">
+  <div><b>Кит и антилопа — в плюсе</b><p>Международный союз охраны природы улучшил статус двум видам. Сейвалов стало около 45 000 — втрое больше, чем в 1970-х. А аравийский орикс, который в 70-х исчез из дикой природы, снова живёт на воле: больше 1 200 взрослых животных в Саудовской Аравии, Омане, ОАЭ и Израиле.</p><p class="src">Источник: <a href="https://iucn.org/press-release/202612/sei-whale-and-arabian-oryx-recoveries-highlight-conservation-wins-iucn-red">IUCN</a></p></div>
+  <div><b>Горы выше Гималаев</b><p>Геологи из Аделаиды восстановили облик гор, которые 550 млн лет назад тянулись по древнему материку Гондвана больше чем на 10 000 км. Отдельные вершины могли достигать 8–10 км. Размываясь, горы несли в океан полезные минералы — как раз когда появлялись первые животные.</p><p class="src">Источник: <a href="https://adelaide.edu.au/about/news/2026/ancient-mountain-range-dwarfed-the-himalayas---and-may-have-help/">Adelaide University</a></p></div>
+  <div><b>Курьер, который спел</b><p>Семья из городка Кантон в американской Джорджии оставила у двери сладости и попросила курьеров спеть или станцевать на дверную камеру. Курьер Джексон спел «Have Yourself a Merry Little Christmas». Видео разлетелось, и люди собрали ему больше $4 000 в подарок.</p><p class="src">Источник: <a href="https://www.goodnewsnetwork.org/amazon-driver-who-sang-christmas-greeting-to-camera-gets-huge-surprise/">Good News Network</a></p></div>
+ </div>
+</div></section>
+
+<section class="band tasks" id="tasks">
+ <div class="wrap">
+  <h2 class="big">Задачник</h2>
+  <p class="lead">Ответы спрятаны в статьях этого номера. Каждое решённое задание — плюс балл.</p>
+  <div class="grid">
+   <div class="task wide" id="t-cw">
+    <h3>Кроссворд номера</h3>
+    <p class="how">Восемь слов из статей. Номер в клеточке — начало слова. Буквы пиши в клетки, Ё можно писать как Е.</p>
+    <div class="cw" id="cw"></div>
+    <ul class="cwq" id="cwq"></ul>
+    <button class="go" id="chkCw" type="button">Проверить</button>
+    <div class="res" id="resCw"></div>
+   </div>
+   <div class="task" id="t-tf">
+    <h3>Правда или ложь</h3>
+    <p class="how">Отметь каждое утверждение. Балл — когда все шесть верно.</p>
+    <ul class="tf" id="tf"></ul>
+    <button class="go" id="chkTf" type="button">Проверить</button>
+    <div class="res" id="resTf"></div>
+   </div>
+   <div class="task pairs" id="t-pairs">
+    <h3>Найди пару</h3>
+    <p class="how">Где это всё происходит? Каждое место — ровно один раз.</p>
+    <div id="pairs"></div>
+    <button class="go" id="chkPairs" type="button">Проверить</button>
+    <div class="res" id="resPairs"></div>
+   </div>
+   <div class="task wide ncode" id="t-num">
+    <h3>Числовой шифр</h3>
+    <p class="how">Каждая буква заменена своим номером в алфавите: А = 1, Б = 2, В = 3… Я = 33 (Ё тоже считается и стоит седьмой). Расшифруй совет на 24 декабря.</p>
+    <div class="code" id="ncode"></div>
+    <div class="abc">А1 Б2 В3 Г4 Д5 Е6 Ё7 Ж8 З9 И10 Й11 К12 Л13 М14 Н15 О16 П17 Р18 С19 Т20 У21 Ф22 Х23 Ц24 Ч25 Ш26 Щ27 Ъ28 Ы29 Ь30 Э31 Ю32 Я33</div>
+    <label for="nIn" class="how" style="display:block">Твой ответ</label>
+    <input id="nIn" type="text" autocomplete="off">
+    <button class="go" id="chkNum" type="button">Проверить</button>
+    <div class="res" id="resNum"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band end">
+ <div class="wrap">
+  <div class="diploma" aria-live="polite">
+   <div class="hand">Диплом читательницы №4</div>
+   <div class="pts" id="dpts">0</div>
+   <div>баллов из 20</div>
+   <div class="rank" id="drank">Начни с любого задания</div>
+  </div>
+  <div>
+   <h2>Понравился номер?</h2>
+   <p>Отмечай статьи сердечком или «не моё», потом нажми кнопку и отправь отзыв Джалалу — он передаст его в редакцию, и следующий номер подстроится под тебя.</p>
+   <button class="go" id="fb" type="button">Скопировать отзыв</button>
+   <div id="out" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band pdd" id="pdd">
+ <div class="wrap">
+  <div>
+   <span class="kick">ПДД для заюш · простой</span>
+   <h2>Заюш, а тут можно высадить подружку?</h2>
+   <p>Разминка. Ты подвозишь подругу к салону, а у тротуара висит синий круг в красной рамке, перечёркнутый одной красной полоской. Подружка уже отстёгивает ремень.</p>
+   <div class="quiz" data-q="pdd"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Знак: синий круг с красной каймой и одной красной диагональной полосой слева сверху вправо вниз">
+   <defs><radialGradient id="q1B" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3f8de0"/><stop offset="1" stop-color="#1550a8"/></radialGradient></defs>
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#ffc0da"><circle cx="50" cy="50" r="7"/><circle cx="350" cy="250" r="7"/><circle cx="350" cy="50" r="7"/><circle cx="50" cy="250" r="7"/></g>
+   <rect x="193" y="180" width="14" height="114" rx="4" fill="#8c7d8c" stroke="#3a1030" stroke-width="3"/>
+   <circle cx="200" cy="120" r="86" fill="#fff" stroke="#3a1030" stroke-width="4"/>
+   <circle cx="200" cy="120" r="78" fill="#d81e2c"/>
+   <circle cx="200" cy="120" r="62" fill="url(#q1B)"/>
+   <path d="M156 76 L244 164" stroke="#d81e2c" stroke-width="16"/>
+   <ellipse cx="172" cy="80" rx="20" ry="9" fill="#fff" opacity=".3" transform="rotate(-30 172 80)"/>
+   <path d="M318 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd23f" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+
+ <div class="wrap flip">
+  <div>
+   <span class="kick">ПДД для заюш · простой</span>
+   <h2>Зай, сзади скорая с мигалкой</h2>
+   <p>Ты едешь по широкой улице в левой полосе. В зеркале — скорая помощь: синие маячки мигают, сирена воет. Правая полоса рядом свободна.</p>
+   <div class="quiz" data-q="pdd2"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Вид сверху: дорога с двумя полосами в одну сторону, розовая машина в левой полосе перестраивается вправо, сзади белая скорая с синими маячками">
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#6fdc9a" stroke="#3a1030" stroke-width="2"><circle cx="50" cy="60" r="22"/><circle cx="60" cy="210" r="18"/><circle cx="352" cy="90" r="20"/><circle cx="346" cy="240" r="18"/></g>
+   <rect x="110" y="0" width="180" height="300" fill="#8c7d8c"/>
+   <g stroke="#fff" stroke-width="4"><line x1="114" y1="0" x2="114" y2="300"/><line x1="286" y1="0" x2="286" y2="300"/></g>
+   <line x1="200" y1="0" x2="200" y2="300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+   <path d="M155 150 Q155 120 200 108 Q236 98 244 72" fill="none" stroke="#3ccf8e" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/><path d="M236 70 l12 -10 2 16z" fill="#3ccf8e"/>
+   <g transform="translate(155 160)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-17" y="-28" width="34" height="56" rx="9" fill="#ff7eb3"/><rect x="-12" y="-20" width="24" height="12" rx="3" fill="#fff"/><path d="M-4 6c-5-7 4-10 4-4 0-6 9-3 4 4l-4 4z" fill="#fff" stroke-width="1.5"/><rect x="11" y="-26" width="5" height="7" rx="2" fill="#ffd23f" stroke-width="1.5"/></g>
+   <g transform="translate(155 252)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-19" y="-34" width="38" height="70" rx="7" fill="#fff"/><rect x="-14" y="-28" width="28" height="12" rx="3" fill="#bdeef5"/><path d="M-4 0 H4 M0 -4 V4" stroke="#e8337a" stroke-width="5"/><path d="M-4 0 H4 M0 -4 V4" stroke="#e8337a" stroke-width="5" transform="translate(0 14)"/><rect x="-14" y="-12" width="12" height="6" rx="2" fill="#2f7fff"/><rect x="2" y="-12" width="12" height="6" rx="2" fill="#2f7fff"/></g>
+   <g stroke="#2f7fff" stroke-width="3" stroke-linecap="round"><path d="M128 222 L118 214 M182 222 L192 214 M126 236 L114 236 M184 236 L196 236"/></g>
+   <g font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#3a1030"><text x="20" y="160">это ты</text><text x="16" y="270">скорая</text></g>
+   <path d="M76 156 H132" stroke="#3a1030" stroke-width="2"/><path d="M72 266 H132" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+
+ <div class="wrap">
+  <div>
+   <span class="kick">ПДД для заюш · сложный</span>
+   <h2>Заюш, впереди машина мигает левым поворотником</h2>
+   <p>Обычная двухполосная дорога, по полосе в каждую сторону. Синяя машина перед тобой включила левый поворотник, притормаживает и прижимается к осевой: впереди слева съезд во двор. Встречных нет, и так хочется проскочить слева.</p>
+   <div class="quiz" data-q="pdd3"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Двухполосная дорога: синяя машина у осевой линии мигает левым поворотником перед съездом налево, сзади розовая машина; путь слева перечёркнут, путь справа отмечен зелёным">
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#6fdc9a" stroke="#3a1030" stroke-width="2"><circle cx="340" cy="60" r="22"/><circle cx="350" cy="220" r="20"/><circle cx="40" cy="240" r="20"/></g>
+   <rect x="0" y="40" width="130" height="60" fill="#a597a5"/>
+   <rect x="120" y="0" width="160" height="300" fill="#8c7d8c"/>
+   <g stroke="#fff" stroke-width="4"><line x1="124" y1="0" x2="124" y2="40"/><line x1="124" y1="100" x2="124" y2="300"/><line x1="276" y1="0" x2="276" y2="300"/></g>
+   <line x1="200" y1="0" x2="200" y2="300" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+   <path d="M216 120 Q214 84 180 72 H120" fill="none" stroke="#3a1030" stroke-width="2.5" stroke-dasharray="4 6"/>
+   <path d="M244 214 Q190 190 186 150 Q184 120 200 96" fill="none" stroke="#e8337a" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/>
+   <g transform="translate(184 140)" stroke="#e8337a" stroke-width="6" stroke-linecap="round"><path d="M-12 -12 L12 12 M12 -12 L-12 12"/></g>
+   <path d="M254 200 Q262 160 260 100" fill="none" stroke="#3ccf8e" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round"/><path d="M252 104 l8 -16 8 16z" fill="#3ccf8e"/>
+   <g transform="translate(218 140)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-15" y="-27" width="30" height="54" rx="9" fill="#5fa8ff"/><rect x="-11" y="-19" width="22" height="12" rx="3" fill="#fff"/><rect x="-11" y="12" width="22" height="9" rx="3" fill="#fff"/><circle cx="-13" cy="-24" r="5" fill="#ffd23f"/><circle cx="-13" cy="24" r="5" fill="#ffd23f"/></g>
+   <g stroke="#ffd23f" stroke-width="3" stroke-linecap="round"><path d="M-26 -24 L-34 -24 M-24 -32 L-30 -38 M-26 24 L-34 24 M-24 32 L-30 38" transform="translate(218 140)"/></g>
+   <g transform="translate(244 244)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-15" y="-26" width="30" height="52" rx="9" fill="#ff7eb3"/><rect x="-11" y="-18" width="22" height="13" rx="3" fill="#fff"/><path d="M-4 8c-5-7 4-10 4-4 0-6 9-3 4 4l-4 4z" fill="#fff" stroke-width="1.5"/></g>
+   <g font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#3a1030"><text x="300" y="278">это ты</text><text x="16" y="30">во двор</text></g>
+   <path d="M298 274 H262" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+</section>
+
+<p class="band foot">Следующий номер — в понедельник, 14 декабря. Сделано с любовью для Вали.</p>
+<div class="bar" aria-live="polite">Баллы: <b id="score">0</b> / 20</div>
+
+<script>
+{
+const Q={
+ coral:['Кто нашёл рекордный коралл?',['Робот-подводник NASA','Мама и дочка во время «переписи рифа»','Рыбаки, у которых запуталась сеть'],1],
+ balloon:['Что будет изучать телескоп EXCITE?',['Пингвинов с высоты','Атмосферы планет у других звёзд','Трещины в антарктическом льду'],1],
+ looms:['На какой энергии ездят плетёные тележки?',['На солнечной','На бензине','Их тянут верблюды'],0],
+ hemp:['Из чего блоки «хемпкрит»?',['Из переработанного пластика','Из конопли и извести','Из морских ракушек'],1],
+ nobel:['Где нашли белок, за который дали Нобелевку по медицине?',['В крыле бабочки','В «глазке» зелёной водоросли','В листе кактуса'],1],
+ waves:['Каким видом спорта Кристен увлекает Эй-Джея?',['Сёрфингом','Сноубордом','Фигурным катанием'],0],
+ lego:['Что значит датское «leg godt», от которого пошло «Лего»?',['«Строй быстро»','«Играй хорошо»','«Маленький кирпичик»'],1],
+ jeans:['Из чего сшиты новые джинсы Miu Miu × Wrangler?',['Из винтажных джинсов Wrangler','Из шёлка, покрашенного под деним','Из переработанных бутылок'],0],
+ travel:['Какая длина поездки оказалась самой частой?',['1–2 дня','5–6 дней','Три недели'],1],
+ buche:['Сколько стоит целое «полено» от Louis Vuitton?',['$15','$115','$1 150'],1],
+ wallaby:['Почему учёные уверены, что валлаби привезли люди?',['Валлаби плохо плавают, а до острова больше 100 км моря','На костях нашли бирки','Валлаби умеют летать только с людьми'],0],
+ super:['Чем «суперэйджеры» отличались от остальных?',['Больше спали днём','Чаще делали растяжку и пробовали больше разных хобби','Ели только шоколад'],1],
+ moon:['Почему Луна 24 декабря будет самой большой в году?',['Полнолуние совпадёт с самым близким подходом Луны к Земле','Её подсветят новогодними гирляндами','Земля в этот день остановится'],0],
+ pdd:['Можно ли здесь остановиться и высадить подругу?',['Нет, тут нельзя даже на секунду','Можно: этот знак запрещает стоянку, а короткая остановка, чтобы высадить пассажира, разрешена','Можно, если включить аварийку и уйти на час на маникюр'],1,'Заюш, смотри: одна полоска — это «Стоянка запрещена». Остановиться ненадолго, чтобы человек сел или вышел, можно, а вот оставлять машину стоять — нельзя. А если полосок две, крест-накрест, — это «Остановка запрещена», и там уже нельзя даже на минутку.'],
+ pdd2:['Что делаем?',['Прибавляю газу, чтобы скорая меня не догнала','Включаю правый поворотник, спокойно перестраиваюсь вправо и пропускаю','Резко торможу прямо посреди полосы'],1,'Зай, запоминаем: машине с включёнными синими маячками и сиреной уступаем дорогу. Без паники, с поворотником перестраиваемся вправо и освобождаем ей путь. Резко тормозить посреди полосы нельзя: скорая не сможет объехать, а сзади могут в нас въехать.'],
+ pdd3:['Можно обогнать синюю машину слева?',['Можно, если очень быстро и красиво','Нельзя: тех, кто показал левый поворот и прижался к центру, слева не обгоняем — ждём или аккуратно объезжаем справа, если места хватает','Надо посигналить, чтобы она передумала поворачивать'],1,'Заюш, это ловушка: синяя машина вот-вот повернёт налево, как раз туда, куда ты хочешь проскочить. Поэтому слева её не обгоняем. Если справа в полосе места достаточно, можно спокойно объехать справа, а если нет — улыбаемся, ждём три секунды, пока она повернёт, и едем дальше.']
+};
+const PRAISE=['Точно!','В яблочко!','Умница!','Верно!','Так и есть!'];
+let st={};try{st=JSON.parse(localStorage.getItem('vj4')||'{}')}catch(e){}
+st.q=st.q||{};st.v=st.v||{};st.t=st.t||{};
+const save=()=>{try{localStorage.setItem('vj4',JSON.stringify(st))}catch(e){}};
+const score=()=>Object.values(st.q).filter(x=>x.ok).length+Object.values(st.t).filter(Boolean).length;
+const RANKS=[[0,'Начни с любого задания'],[1,'Любопытная читательница'],[6,'Знаток недели'],[13,'Почти главный редактор'],[20,'Главный редактор номера!']];
+const upd=()=>{const s=score();document.getElementById('score').textContent=s;document.getElementById('dpts').textContent=s;let r='';for(const [n,t] of RANKS)if(s>=n)r=t;document.getElementById('drank').textContent=r};
+
+document.querySelectorAll('.quiz').forEach((box,qi)=>{
+ const id=box.dataset.q,[q,opts,right,why]=Q[id];
+ box.innerHTML='<p></p><div class="opts"></div><div class="verdict"></div>';
+ box.querySelector('p').textContent=q;
+ const ob=box.querySelector('.opts'),vd=box.querySelector('.verdict');
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.dataset.i=i;ob.appendChild(b)});
+ const show=()=>{const a=st.q[id];if(!a)return;ob.querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(i===right)b.className='ok';else if(i===a.pick)b.className='no'});vd.textContent=a.ok?PRAISE[qi%PRAISE.length]+' +1 балл':'Не угадала, правильный ответ зелёный';if(why&&!box.querySelector('.why')){const w=document.createElement('p');w.className='why';w.textContent=why;box.appendChild(w)}};
+ ob.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.q[id])return;const i=+b.dataset.i;st.q[id]={pick:i,ok:i===right};save();show();upd()});
+ show();
+});
+
+const arts=[...document.querySelectorAll('.art')];
+const paintV=()=>arts.forEach(a=>a.querySelectorAll('.vote button').forEach(b=>b.setAttribute('aria-pressed',st.v[a.id]===b.dataset.v?'true':'false')));
+arts.forEach(a=>{const box=a.querySelector('.vote');box.innerHTML='<button type="button" class="like" data-v="like">♥ Нравится</button> <button type="button" class="nope" data-v="nope">Не моё</button>';box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.v[a.id]=st.v[a.id]===b.dataset.v?undefined:b.dataset.v;save();paintV()})});
+paintV();
+
+const norm=s=>s.toUpperCase().replace(/Ё/g,'Е');
+
+// Кроссворд: [слово, строка, столбец, направление A — по горизонтали, D — по вертикали, подсказка]
+const CW=[['ЛУНА',0,3,'D','Она будет самой большой в сочельник'],['КОРАЛЛ',0,6,'D','Что нашли мама и дочка у Кэрнса'],['КОНОПЛЯ',0,10,'D','Растение, из которого вместе с известью сделаны блоки дома'],['ДЖИНСЫ',1,0,'D','Что Miu Miu сшили из старых Wrangler'],['ПОЛЕНО',1,5,'A','«Бюш де Ноэль» по-русски — рождественское…'],['ВАЛЛАБИ',3,2,'A','Кого 42 000 лет назад возили на лодках'],['ЛЕГО',3,4,'D','Чью историю покажет Музей дизайна в Лондоне'],['СТОКГОЛЬМ',5,0,'A','Город, где вручают Нобелевские премии']];
+const CR=7,CC=11,sol={},num={};
+CW.forEach((w,k)=>{[...w[0]].forEach((ch,i)=>{const r=w[3]==='A'?w[1]:w[1]+i,c=w[3]==='A'?w[2]+i:w[2];sol[r+','+c]=ch});num[w[1]+','+w[2]]=num[w[1]+','+w[2]]||0});
+let n=0;Object.keys(num).sort((a,b)=>{const[x1,y1]=a.split(',').map(Number),[x2,y2]=b.split(',').map(Number);return x1-x2||y1-y2}).forEach(k=>num[k]=++n);
+const cw=document.getElementById('cw');let h='';
+for(let r=0;r<CR;r++)for(let c=0;c<CC;c++){const k=r+','+c;h+=sol[k]?'<div>'+(num[k]?'<i>'+num[k]+'</i>':'')+'<input maxlength="1" data-k="'+k+'" aria-label="Клетка '+(r+1)+'-'+(c+1)+'"></div>':'<div></div>'}
+cw.innerHTML=h;
+document.getElementById('cwq').innerHTML=CW.map(w=>({n:num[w[1]+','+w[2]],w})).sort((a,b)=>a.n-b.n).map(o=>'<li><b>'+o.n+(o.w[3]==='A'?' →':' ↓')+'</b> '+o.w[4]+' ('+o.w[0].length+')</li>').join('');
+const cin=[...cw.querySelectorAll('input')];
+cw.addEventListener('input',e=>{const t=e.target;t.value=t.value.slice(-1);t.classList.remove('bad')});
+const rCw=document.getElementById('resCw');
+const doneCw=()=>{cin.forEach(i=>{i.value=sol[i.dataset.k];i.disabled=true;i.classList.remove('bad')});rCw.textContent='Кроссворд разгадан! +1 балл'};
+document.getElementById('chkCw').addEventListener('click',()=>{
+ let bad=0;cin.forEach(i=>{const ok=norm(i.value)===norm(sol[i.dataset.k]);if(!ok&&i.value)i.classList.add('bad');if(!ok)bad++});
+ if(!bad){st.t.cw=true;save();doneCw();upd()}else rCw.textContent='Пока не всё: пустых или неверных клеток — '+bad;
+});
+if(st.t.cw)doneCw();
+
+const TF=[['Рекордный коралл нашли мама и дочка',1],['Тележки Хеллы Йонгериус ездят на бензине',0],['«Лего» начиналось с деревянных игрушек',1],['Нобелевку по физике дали за датчики во льду Антарктиды',1],['Мультфильм «In Waves» — про сноуборд',0],['Луна будет самой большой в ночь на Новый год',0]];
+const tf=document.getElementById('tf');st.tf=st.tf||{};
+tf.innerHTML=TF.map((s,i)=>'<li data-i="'+i+'"><span>'+(i+1)+'. '+s[0]+'</span><button type="button" data-a="1">Правда</button><button type="button" data-a="0">Ложь</button></li>').join('');
+const paintTf=()=>tf.querySelectorAll('li').forEach(li=>li.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(st.tf[li.dataset.i])===b.dataset.a?'true':'false')));
+tf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.t.tf)return;st.tf[b.closest('li').dataset.i]=+b.dataset.a;save();paintTf()});
+const rTf=document.getElementById('resTf');
+const doneTf=()=>{TF.forEach((s,i)=>st.tf[i]=s[1]);paintTf();tf.querySelectorAll('li').forEach(li=>li.classList.add('ok'));tf.querySelectorAll('button').forEach(b=>b.disabled=true);rTf.textContent='Всё верно! +1 балл'};
+document.getElementById('chkTf').addEventListener('click',()=>{
+ if(Object.keys(st.tf).length<TF.length){rTf.textContent='Отметь все шесть';return}
+ const bad=TF.filter((s,i)=>st.tf[i]!==s[1]).length;
+ if(!bad){st.t.tf=true;save();doneTf();upd()}else rTf.textContent='Ошибок: '+bad+'. Загляни в статьи ещё раз';
+});
+paintTf();if(st.t.tf)doneTf();
+
+const PL=['Абу-Даби','Австралия','Индонезия','Лондон','Нью-Йорк','Стокгольм'];
+const PR=[['Дом из конопли','Лондон'],['Плетёные тележки','Абу-Даби'],['Рекордный коралл','Австралия'],['Валлаби на лодке','Индонезия'],['Шоколадное полено','Нью-Йорк'],['Нобелевские медали','Стокгольм']];
+const pairs=document.getElementById('pairs');
+pairs.innerHTML=PR.map((p,i)=>'<label>'+p[0]+' <select data-i="'+i+'"><option value="">?</option>'+PL.map(x=>'<option>'+x+'</option>').join('')+'</select></label>').join('');
+const psel=[...pairs.querySelectorAll('select')],rP=document.getElementById('resPairs');
+const doneP=()=>{psel.forEach((s,i)=>{s.value=PR[i][1];s.disabled=true});rP.textContent='Все пары на месте! +1 балл'};
+document.getElementById('chkPairs').addEventListener('click',()=>{const bad=PR.filter((p,i)=>psel[i].value!==p[1]).length;if(!bad){st.t.pairs=true;save();doneP();upd()}else rP.textContent='Не сходится пар: '+bad});
+if(st.t.pairs)doneP();
+
+const ABC='АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ',MSG='ЗАГАДАЙ ЖЕЛАНИЕ НА ЛУНУ';
+document.getElementById('ncode').innerHTML=MSG.split(' ').map(w=>'<span>'+[...w].map(c=>ABC.indexOf(c)+1).join('·')+'</span>').join('');
+const nIn=document.getElementById('nIn'),rN=document.getElementById('resNum');
+const doneN=()=>{nIn.value=MSG;nIn.disabled=true;rN.textContent='Расшифровано! Не забудь 24 декабря. +1 балл'};
+document.getElementById('chkNum').addEventListener('click',()=>{if(norm(nIn.value.trim().replace(/\s+/g,' '))===norm(MSG)){st.t.num=true;save();doneN();upd()}else rN.textContent='Почти… проверь каждую букву'});
+if(st.t.num)doneN();
+
+upd();
+
+const out=document.getElementById('out');
+const ISSUE=4,MAX=20;
+const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
+const payload=()=>{const v={},q={};for(const k in st.v)if(st.v[k])v[k]=st.v[k]==='like'?1:0;for(const k in st.q)q[k]=st.q[k].ok?1:0;
+ return JSON.stringify({i:ISSUE,s:score(),m:MAX,v,q,t:Object.keys(st.t).filter(k=>st.t[k])})};
+const sendTG=()=>{try{TG.sendData(payload())}catch(e){}};
+if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#ff7eb3');TG.setBackgroundColor('#fff7fa')}catch(e){}
+ const b=document.getElementById('fb');b.textContent='Отправить отзыв в редакцию 💖';
+ const p=document.querySelector('.end h2+p');if(p)p.textContent='Отмечай статьи сердечком или «не моё», решай задания, а когда закончишь — нажми кнопку. Отзыв улетит в редакцию, и следующий номер подстроится под тебя.';
+ b.addEventListener('click',e=>{e.stopImmediatePropagation();sendTG()},true);
+ try{TG.MainButton.setParams({text:'Готово — отправить отзыв 💖',color:'#e8337a',text_color:'#ffffff'});TG.MainButton.onClick(sendTG);TG.MainButton.show()}catch(e){}
+}
+document.getElementById('fb').addEventListener('click',async()=>{
+ const like=arts.filter(a=>st.v[a.id]==='like').map(a=>'♥ '+a.dataset.t),nope=arts.filter(a=>st.v[a.id]==='nope').map(a=>'✕ '+a.dataset.t);
+ const txt=['Отзыв на Валин журнал №4','Баллы: '+score()+' из '+MAX,...like,...nope].join('\n');
+ out.style.display='block';
+ try{await navigator.clipboard.writeText(txt);out.textContent=txt+'\n\nСкопировано — вставь в чат Джалалу.'}catch(e){out.textContent=txt+'\n\nВыдели этот текст и отправь Джалалу.'}
+});
+}
+</script>
+</body>
+</html>
