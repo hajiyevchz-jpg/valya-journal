@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Валин журнал №5</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: детский журнал из 2016-го, выросший вместе с читательницей — весёлый, яркий, но умный
+   IDEA: настоящий глянцевый номер: обложка с наклейками, статьи-развороты, «вопрос на засыпку», страница заданий по линии отреза
+   PICTURE: обложка-коллаж с Землёй, зондом и наклейками; к каждой статье свой рисунок; задания сами по себе картинки
+   COLOUR and TYPE: розовый ведёт (по просьбе Вали), сливовый для контура, жёлтые наклейки; Rubik жирный + рукописный Caveat
+   LAYOUT: обложка, развороты с чередованием сторон и цветных полос, «Задачник» с баллами, диплом в конце */
+:root{color-scheme:light dark;--bg:light-dark(#fff7fa,#1f0d1a);--ink:light-dark(#3a1030,#ffe8f2);--soft:light-dark(#8a5a78,#d9a9c4);--card:light-dark(#ffffff,#2d1426);--aqua:#ffc6dd;--sun:#ffd23f;--pink:#e8337a;--hot:#ff7eb3;--lil:light-dark(#fbe6ff,#2a1230);--mint:light-dark(#ffe8f1,#2a1022);--line:light-dark(#3a1030,#ffe8f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:70px}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:900}
+p{margin:0 0 .9em;max-width:62ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.hand{font-family:Caveat,cursive;font-weight:700}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{background:var(--hot);color:#3a1030;position:relative;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff55 2px,transparent 2.5px) 0 0/22px 22px}
+.cover .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+.mast{font-weight:900;font-size:clamp(52px,10vw,118px);line-height:.9;color:#fff;-webkit-text-stroke:3px #3a1030;paint-order:stroke fill;text-shadow:6px 6px 0 #3a1030}
+.issue{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.issue span{background:#3a1030;color:#fff;border-radius:8px;padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap}
+.heads{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.heads a{color:#3a1030;text-decoration:none;display:block;background:#fff;border:3px solid #3a1030;border-radius:14px;padding:8px 14px;font-weight:800;box-shadow:4px 4px 0 #3a1030;transition:transform .15s}
+.heads a:hover{transform:translate(-2px,-2px)}
+.heads small{display:block;font-weight:600;color:#5a587a;font-size:13px}
+.heroBox{position:relative}
+.hero{width:100%;aspect-ratio:1/1;display:block;overflow:hidden;border:4px solid #3a1030;border-radius:28px;box-shadow:8px 8px 0 #3a1030}
+.stk{position:absolute;display:grid;place-items:center;text-align:center;font-weight:900;color:#3a1030;line-height:1.05;border:3px solid #3a1030}
+.s1{width:118px;height:118px;border-radius:50%;background:var(--sun);top:-14px;right:-8px;transform:rotate(12deg);font-size:15px;padding:10px}
+.s1 b{font-size:34px;display:block}
+.s2{left:-10px;bottom:22px;background:var(--pink);color:#fff;border-radius:12px;padding:8px 12px;transform:rotate(-8deg);font-size:15px}
+@media(max-width:700px){.cover .wrap{grid-template-columns:1fr}.heroBox{max-width:440px;margin:10px auto 0;width:100%}.s1{width:96px;height:96px;font-size:13px}.s1 b{font-size:26px}}
+.hello{background:#3a1030;color:#ffe8f2}
+.hello .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hello p{margin:0;flex:1 1 320px;font-size:18px}
+.hello .hand{font-size:30px;color:var(--sun);flex:none}
+</style>
+<header class="band cover">
+ <div class="wrap">
+  <div>
+   <div class="mast">Валин<br>журнал</div>
+   <div class="issue"><span>Выпуск №5</span><span>14 декабря 2026</span><span>Выходит в пн, ср и пт</span></div>
+   <ul class="heads">
+    <li><a href="#shark">Китовым акулам надели камеры<small>Наука</small></a></li>
+    <li><a href="#kai">В Копенгагене открылись бани-пирамиды<small>Архитектура</small></a></li>
+    <li><a href="#dress">«Платье мести» Дианы — за $5,8 млн<small>Мода</small></a></li>
+    <li><a href="#tasks">Кодовый замок, анаграммы, логика<small>Задачник</small></a></li>
+   </ul>
+  </div>
+  <div class="heroBox">
+   <svg class="hero" viewBox="0 0 400 400" role="img" aria-label="Под водой плывёт большая китовая акула в белых пятнышках, на спинном плавнике у неё жёлтая камера, перед пастью облачко розового криля">
+<defs><linearGradient id="hW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8ecf2"/><stop offset=".55" stop-color="#4fb3c8"/><stop offset="1" stop-color="#25607f"/></linearGradient>
+<linearGradient id="hS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8fb8"/><stop offset="1" stop-color="#2f4b70"/></linearGradient>
+<linearGradient id="hR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="400" height="400" fill="url(#hW)"/>
+<g fill="url(#hR)"><path d="M50 0 H92 L60 280 H20Z"/><path d="M190 0 H222 L214 260 H172Z"/><path d="M310 0 H356 L370 270 H326Z"/></g>
+<path d="M0 26 Q50 14 100 26 T200 26 T300 26 T400 26" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+<g fill="#ff7eb3" opacity=".85"><circle cx="26" cy="196" r="3"/><circle cx="38" cy="180" r="2.5"/><circle cx="20" cy="216" r="2.5"/><circle cx="34" cy="228" r="3"/><circle cx="14" cy="186" r="2"/><circle cx="44" cy="206" r="2"/><circle cx="28" cy="246" r="2"/><circle cx="46" cy="162" r="2"/><circle cx="12" cy="236" r="2.5"/><circle cx="40" cy="250" r="2"/></g>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M300 205 L372 128 Q356 204 378 282Z" fill="url(#hS)"/>
+<path d="M196 160 L222 104 L250 166Z" fill="url(#hS)"/>
+<path d="M150 252 L118 312 L186 258Z" fill="url(#hS)"/>
+<path d="M60 212 C60 168 108 150 172 148 C246 146 296 172 318 204 C292 236 236 258 170 258 C108 258 60 248 60 212Z" fill="url(#hS)"/></g>
+<path d="M64 226 C86 250 128 258 170 258 C236 258 292 236 318 204 C276 228 206 240 146 240 C104 240 76 234 64 226Z" fill="#e8f2f7" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M62 216 Q86 224 114 218" fill="none" stroke="#3a1030" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="none" stroke="#3a1030" stroke-width="2" opacity=".7"><path d="M124 178 Q120 200 126 222"/><path d="M134 176 Q130 200 136 224"/><path d="M144 174 Q140 200 146 226"/></g>
+<circle cx="94" cy="196" r="5" fill="#3a1030"/><circle cx="92" cy="194" r="1.6" fill="#fff"/>
+<g fill="#fff"><circle cx="170" cy="170" r="4"/><circle cx="192" cy="186" r="3.5"/><circle cx="214" cy="172" r="4"/><circle cx="236" cy="190" r="3.5"/><circle cx="258" cy="176" r="3.5"/><circle cx="276" cy="196" r="3"/><circle cx="160" cy="196" r="3.5"/><circle cx="182" cy="210" r="3"/><circle cx="206" cy="202" r="3.5"/><circle cx="230" cy="214" r="3"/><circle cx="252" cy="206" r="3"/><circle cx="150" cy="168" r="3"/><circle cx="128" cy="160" r="3"/><circle cx="296" cy="208" r="2.5"/></g>
+<path d="M120 160 Q190 146 262 160" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+<g transform="translate(222 120) rotate(14)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-16" y="-10" width="32" height="20" rx="5" fill="#ffd23f"/><circle cx="-6" cy="0" r="6" fill="#3a1030"/><circle cx="-8" cy="-2" r="2" fill="#fff" stroke="none"/><circle cx="10" cy="-4" r="2.5" fill="#e8337a" stroke-width="1.2"/></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.5" opacity=".85"><circle cx="70" cy="140" r="5"/><circle cx="78" cy="118" r="3.5"/><circle cx="74" cy="98" r="2.5"/><circle cx="330" cy="96" r="4"/><circle cx="338" cy="76" r="3"/></g>
+<g transform="translate(300 330)" stroke="#3a1030" stroke-width="2"><path d="M-18 0 Q0 -14 18 0 Q0 14 -18 0Z" fill="#ff7eb3"/><path d="M18 0 L30 -9 L30 9Z" fill="#ff7eb3"/><circle cx="-9" cy="-2" r="2.2" fill="#3a1030"/></g>
+<path d="M0 372 Q100 356 200 368 T400 362 V400 H0Z" fill="#f6dcb0" stroke="#3a1030" stroke-width="3"/>
+</svg>
+   <div class="stk s1"><span><b>19</b>заданий внутри</span></div>
+   <div class="stk s2">+ 3 вопроса ПДД для заюш</div>
+  </div>
+ </div>
+</header>
+
+<section class="band hello"><div class="wrap"><div class="hand">Привет, Валя!</div><p>Понедельник, начинаем неделю! В этом номере двум зондам у Меркурия разрешили лететь каждому своей дорогой, китовым акулам надели камеры, а в Копенгагене открылись бани в виде кирпичных пирамид. Ещё — замок XVI века, который открыли без ключа, птички из бивня мамонта и «платье мести» принцессы Дианы, проданное за рекордные деньги. В задачнике свой кодовый замок, анаграммы, «расставь по порядку» и логическая задачка. А в конце, как всегда, ПДД.</p></div></section>
+<style>
+.art{border-bottom:3px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
+.art:nth-of-type(4n+1){background:var(--mint)}.art:nth-of-type(4n+3){background:var(--lil)}
+.art .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.art.flip .pic{order:-1}
+.kick{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:3px 14px;margin-bottom:12px;transform:rotate(-2deg)}
+.art h2{font-size:clamp(28px,4vw,42px);margin-bottom:16px}
+.pic{width:100%;aspect-ratio:4/3;border-radius:22px;display:block;overflow:hidden;border:4px solid var(--line);box-shadow:6px 6px 0 var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding:0;list-style:none}
+.facts li{background:var(--sun);color:#3a1030;border-radius:10px;padding:4px 12px;font-weight:600;font-size:15px}
+.quiz{margin:18px 0 8px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 16px;position:relative}
+.quiz::before{content:"Вопрос на засыпку";position:absolute;top:-14px;left:14px;background:var(--hot);color:#3a1030;font-weight:800;font-size:13px;border-radius:8px;padding:2px 10px}
+.quiz p{font-weight:600;margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px;cursor:pointer;font-weight:600;text-align:left}
+.opts button.ok{background:#3ccf8e;border-color:#3ccf8e;color:#08261a}
+.opts button.no{background:var(--pink);border-color:var(--pink);color:#fff}
+.verdict{font-family:Caveat,cursive;font-size:24px;min-height:30px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.vote button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:600;font-size:15px}
+.vote button[aria-pressed=true].like{background:var(--pink);border-color:var(--pink);color:#fff}
+.vote button[aria-pressed=true].nope{background:var(--soft);border-color:var(--soft);color:var(--bg)}
+.src{font-size:13px;color:var(--soft);margin:0}
+.src a{color:inherit}
+@media(max-width:700px){.art .wrap{grid-template-columns:1fr}.pic{order:-1}.art.flip .pic{order:-1}}
+</style>
+<style>
+.short{background:var(--card)}
+.short h2{font-size:clamp(28px,4vw,40px);margin-bottom:18px}
+.shorts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.shorts>div{border:3px solid var(--line);border-radius:18px;padding:16px;background:var(--mint);box-shadow:4px 4px 0 var(--line)}
+.shorts b{display:block;font-size:18px;margin-bottom:6px}
+.shorts p{font-size:15px;margin:0}
+.shorts .src{margin-top:8px}
+@media(max-width:760px){.shorts{grid-template-columns:1fr}}
+</style>
+<style>
+.tasks{background:#ffc6dd;color:#3a1030}
+.tasks h2.big{font-size:clamp(36px,6vw,64px);color:#fff;-webkit-text-stroke:2.5px #3a1030;paint-order:stroke fill;text-shadow:4px 4px 0 #3a1030;margin-bottom:6px}
+.tasks .lead{font-weight:600;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.task{background:#fff;color:#3a1030;border:3px dashed #3a1030;border-radius:20px;padding:20px;position:relative}
+.task::after{content:"✂";position:absolute;top:-16px;right:18px;font-size:22px;background:#ffc6dd;padding:0 6px}
+.task h3{font-size:22px;margin-bottom:6px}
+.task .how{color:#5a587a;font-size:15px;margin-bottom:12px}
+.task .res{font-family:Caveat,cursive;font-size:24px;min-height:30px;margin-top:8px}
+.task .go{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#3a1030;color:#fff;font-weight:800;cursor:pointer;margin-top:10px}
+.wide{grid-column:1/-1}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.clue{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
+.clue span{font-size:15px}
+.cells{display:flex;gap:4px;flex-wrap:wrap}
+.cells input{width:34px;height:40px;text-align:center;font:800 18px Rubik,sans-serif;text-transform:uppercase;border:2px solid #3a1030;border-radius:6px;background:#fff;color:#3a1030;padding:0}
+.cells input.key{background:var(--hot)}
+.secret{display:flex;gap:6px;margin-top:6px}
+.secret b{width:40px;height:46px;display:grid;place-items:center;border:3px solid #3a1030;border-radius:8px;background:var(--pink);color:#fff;font-size:22px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff svg{width:100%;aspect-ratio:4/3;overflow:hidden;border:3px solid #3a1030;border-radius:12px;cursor:crosshair;display:block}
+.cnt{font-weight:800}
+.logic label{display:flex;align-items:center;gap:10px;margin:6px 0;font-weight:600}
+.logic select,.cipher input{font:600 16px Rubik,sans-serif;min-height:44px;border:2px solid #3a1030;border-radius:10px;padding:0 10px;background:#fff;color:#3a1030}
+.logic ol{padding-left:20px;margin:0 0 10px;font-size:15px}
+.code{display:flex;flex-wrap:wrap;gap:6px 14px;font:800 20px Rubik,sans-serif;margin-bottom:10px}
+.code span{white-space:nowrap}
+.abc{font-size:13px;color:#5a587a;margin-bottom:10px;line-height:1.7}
+.cipher input{width:100%}
+</style>
+<style>
+.end{background:var(--hot);color:#3a1030}
+.end .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.diploma{background:#fff;border:4px solid #3a1030;border-radius:22px;padding:24px;text-align:center;box-shadow:8px 8px 0 #3a1030}
+.diploma .hand{font-size:28px;color:var(--pink)}
+.diploma .pts{font-size:64px;font-weight:900;line-height:1}
+.diploma .rank{font-weight:800;font-size:20px;margin-top:6px}
+.end h2{font-size:clamp(26px,4vw,38px);margin-bottom:10px}
+.end .go{min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#3a1030;color:#fff;font-weight:800;cursor:pointer}
+#out{display:none;margin-top:14px;background:#fff;border-radius:14px;padding:14px;white-space:pre-wrap;font-size:15px;border:2px solid #3a1030}
+.foot{text-align:center;font-size:14px;color:var(--soft)}
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#3a1030;color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;box-shadow:0 6px 18px #0004;z-index:5;white-space:nowrap}
+.bar b{color:var(--sun)}
+@media(max-width:700px){.end .wrap{grid-template-columns:1fr}}
+</style>
+<style>
+.pdd{background:#3a1030;color:#ffe8f2}
+.pdd .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.pdd h2{font-size:clamp(28px,4vw,42px);margin-bottom:14px}
+.pdd .kick{background:#ffd23f;color:#3a1030}
+.pdd .pic{border-color:#ff7eb3;box-shadow:6px 6px 0 #ff7eb3}
+.pdd .quiz{color:#3a1030;background:#fff;border-color:#ff7eb3}
+.pdd .quiz .opts button{color:#3a1030;border-color:#3a1030}
+.pdd .wrap+.wrap{margin-top:clamp(40px,6vw,72px)}
+.pdd .flip .pic{order:-1}
+.pdd .why{font-size:15px;margin-top:8px;color:#3a1030}
+@media(max-width:700px){.pdd .wrap{grid-template-columns:1fr}.pdd .pic{order:-1}}
+</style>
+
+<article class="band art" id="fish" data-t="Мир: рыбы в реках Англии">
+ <div class="wrap">
+  <div>
+   <span class="kick">Новости мира</span>
+   <h2>В реках Англии стало больше рыбы</h2>
+   <p>Учёные из Лондонского университета королевы Марии под руководством профессора Айвана Джонса разобрали больше 25 000 рыбных «переписей» на 2 590 участках английских рек. Их с 2000 по 2023 год проводило Агентство по охране окружающей среды. Получилась одна из самых больших проверок природы в истории страны.</p>
+   <p>Итог радует: местных пресноводных рыб за четверть века стало больше. Быстрее всех прибавили сельдь, гольяны и бычки, морских рыб в устьях тоже стало больше, а вот чужаков, которые захватывают реки, наоборот, меньше. Не всё идеально: лососей и угрей, которые ходят из рек в море и обратно, стало меньше. Но профессор Джонс считает, что реки сейчас, возможно, чище, чем были раньше.</p>
+   <ul class="facts"><li>25 000+ проверок</li><li>2000–2023</li></ul>
+   <div class="quiz" data-q="fish"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.goodnewsnetwork.org/freshwater-fish-populations-increased-over-last-1-4-century-in-england/">Good News Network</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Чистая река: большая розовая рыба, за ней жёлтая и стайка маленьких гольянов, на берегу камыши, вверху табличка 2000 → 2023 со стрелкой вверх">
+<defs><linearGradient id="fW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff0f4"/><stop offset="1" stop-color="#4fa8c0"/></linearGradient>
+<linearGradient id="fF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e8337a"/></linearGradient>
+<linearGradient id="fY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#fW)"/>
+<path d="M0 0 H400 V46 Q300 62 200 50 T0 54Z" fill="#8fd694" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linecap="round"><path d="M40 52 V14 M52 54 V22 M330 50 V12 M344 48 V20" fill="none"/></g>
+<g fill="#a0522d" stroke="#3a1030" stroke-width="2"><rect x="35" y="6" width="10" height="18" rx="5"/><rect x="325" y="4" width="10" height="18" rx="5"/></g>
+<path d="M0 74 Q50 66 100 74 T200 74 T300 74 T400 74" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+<g transform="translate(150 76)"><rect x="-60" y="-14" width="120" height="30" rx="9" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/><text x="-6" y="7" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="15" fill="#3a1030">2000 → 2023</text><path d="M44 8 V-6 M38 0 L44 -8 L50 0" fill="none" stroke="#2f9e5f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M290 168 L346 126 Q334 168 346 210Z" fill="url(#fF)"/>
+<path d="M186 128 Q214 96 246 126Z" fill="url(#fF)"/>
+<path d="M110 168 C140 116 248 112 294 168 C248 222 140 220 110 168Z" fill="url(#fF)"/></g>
+<path d="M120 178 C150 206 240 208 284 176 C240 196 160 196 120 178Z" fill="#fff" opacity=".45"/>
+<g fill="none" stroke="#c21f63" stroke-width="2" opacity=".7"><path d="M190 150 q8 8 0 16"/><path d="M206 146 q8 10 0 22"/><path d="M222 146 q8 10 0 22"/><path d="M238 150 q8 8 0 16"/></g>
+<path d="M156 146 Q148 168 156 190" fill="none" stroke="#3a1030" stroke-width="2.5"/>
+<circle cx="134" cy="160" r="6" fill="#fff" stroke="#3a1030" stroke-width="2"/><circle cx="133" cy="160" r="3" fill="#3a1030"/>
+<ellipse cx="190" cy="138" rx="26" ry="6" fill="#fff" opacity=".5"/>
+<g transform="translate(300 250)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M-30 0 C-18 -20 22 -20 30 0 C22 20 -18 20 -30 0Z" fill="url(#fY)"/><path d="M28 0 L46 -14 L46 14Z" fill="url(#fY)"/><circle cx="-18" cy="-3" r="2.6" fill="#3a1030"/></g>
+<g stroke="#3a1030" stroke-width="2" stroke-linejoin="round" fill="#b9c9d6"><g transform="translate(60 236)"><path d="M-14 0 Q0 -8 14 0 Q0 8 -14 0Z"/><path d="M14 0 L22 -6 L22 6Z"/></g><g transform="translate(96 260)"><path d="M-14 0 Q0 -8 14 0 Q0 8 -14 0Z"/><path d="M14 0 L22 -6 L22 6Z"/></g><g transform="translate(58 276)"><path d="M-14 0 Q0 -8 14 0 Q0 8 -14 0Z"/><path d="M14 0 L22 -6 L22 6Z"/></g></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.3" opacity=".85"><circle cx="98" cy="150" r="4"/><circle cx="90" cy="134" r="3"/><circle cx="96" cy="120" r="2"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="bepi" data-t="Космос: зонды у Меркурия">
+ <div class="wrap">
+  <div>
+   <span class="kick">Космос</span>
+   <h2>У Меркурия расцепили два зонда</h2>
+   <p>Европейско-японская миссия BepiColombo летела к Меркурию восемь лет: стартовала она ещё в октябре 2018-го. В ноябре связка из двух аппаратов вышла на орбиту, а 9 декабря поздно вечером по европейскому времени их наконец разделили. Лезвие перерезало трос, и пружина мягко оттолкнула аппараты друг от друга почти в 8 850 км над планетой. Командовали из немецкого Дармштадта, за 200 миллионов километров.</p>
+   <p>Европейский MPO будет рисовать подробные карты поверхности и искать лёд в полярных кратерах. Японский Mio крутится, как волчок, и будет изучать магнитное поле: из каменных планет оно рождается в ядре только у Земли и Меркурия. 16 декабря MPO снимет с Mio защитный «зонтик» от Солнца, а настоящая наука начнётся в апреле 2027-го.</p>
+   <ul class="facts"><li>8 лет в пути</li><li>2 аппарата: MPO и Mio</li></ul>
+   <div class="quiz" data-q="bepi"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/12/261210215136.htm">ScienceDaily (ESA)</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Справа внизу серый Меркурий в кратерах, над ним два аппарата разлетаются в разные стороны: слева зонд с длинной солнечной панелью, справа восьмигранный вращающийся Mio">
+<defs><linearGradient id="bS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1238"/><stop offset="1" stop-color="#5a2a5c"/></linearGradient>
+<radialGradient id="bM" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9e2e6"/><stop offset=".7" stop-color="#a99ca6"/><stop offset="1" stop-color="#6f6270"/></radialGradient>
+<linearGradient id="bP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa8ff"/><stop offset="1" stop-color="#1d4f9c"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#bS)"/>
+<g fill="#fff"><circle cx="40" cy="30" r="1.6"/><circle cx="120" cy="20" r="1.2"/><circle cx="200" cy="40" r="1.6"/><circle cx="350" cy="30" r="1.3"/><circle cx="380" cy="80" r="1.6"/><circle cx="20" cy="140" r="1.3"/><circle cx="90" cy="260" r="1.4"/><circle cx="160" cy="200" r="1.1"/><circle cx="260" cy="70" r="1.2"/></g>
+<path d="M300 24l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd23f"/>
+<circle cx="320" cy="290" r="130" fill="url(#bM)" stroke="#3a1030" stroke-width="3.5"/>
+<g fill="#8d808b" stroke="#3a1030" stroke-width="1.5" opacity=".8"><circle cx="270" cy="210" r="14"/><circle cx="320" cy="190" r="9"/><circle cx="240" cy="260" r="10"/><circle cx="350" cy="230" r="16"/><circle cx="290" cy="250" r="6"/></g>
+<ellipse cx="262" cy="190" rx="30" ry="10" fill="#fff" opacity=".35" transform="rotate(-30 262 190)"/>
+<path d="M150 120 Q190 110 226 96" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="4 6"/>
+<path d="M176 108 l6 -6 m-2 10 l6 -6 m-2 10 l6 -6" stroke="#ffd23f" stroke-width="2" fill="none"/>
+<g transform="translate(110 128) rotate(-12)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-90" y="-9" width="62" height="18" fill="url(#bP)"/><path d="M-80 -9 V9 M-68 -9 V9 M-56 -9 V9 M-44 -9 V9" stroke="#9cc8ff" stroke-width="1.2"/><path d="M-28 0 H-18" stroke-width="3"/><rect x="-18" y="-18" width="38" height="36" rx="4" fill="#f2f0f5"/><rect x="-12" y="-12" width="26" height="10" rx="2" fill="#ffd23f"/><circle cx="26" cy="0" r="7" fill="#d9d4dc"/></g>
+<g transform="translate(262 84)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M-22 -14 H22 L28 0 L22 14 H-22 L-28 0Z" fill="#e8337a"/><path d="M-22 -14 L-16 0 L-22 14 M22 -14 L16 0 L22 14 M-16 0 H16" fill="none" stroke-width="1.5"/><ellipse cx="0" cy="-14" rx="22" ry="5" fill="#ff7eb3"/><path d="M0 -19 V-40" stroke-width="2"/><circle cx="0" cy="-42" r="3" fill="#ffd23f"/></g>
+<g fill="none" stroke="#ff7eb3" stroke-width="2.5" stroke-linecap="round"><path d="M226 60 A44 26 0 0 1 300 62"/><path d="M296 110 A44 26 0 0 1 226 108"/></g>
+<g font-family="Rubik,sans-serif" font-weight="800" font-size="14" fill="#fff"><text x="80" y="174">MPO</text><text x="248" y="136">Mio</text></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="odyssey" data-t="Космос: прощание с «Одиссеем»">
+ <div class="wrap">
+  <div>
+   <span class="kick">Космос</span>
+   <h2>«Марс Одиссей» ушёл на покой после 25 лет работы</h2>
+   <p>7 декабря NASA отправило аппарату 2001 Mars Odyssey последние команды. Он улетел к Марсу в 2001 году и был рассчитан на два с половиной года, а проработал больше двадцати пяти: миссию продлевали десять раз. Это рекорд: ни один аппарат не работал без перерыва на орбите другой планеты дольше. Назвали его в честь фантастики «Космическая одиссея 2001 года».</p>
+   <p>За это время он сделал больше 100 000 витков вокруг Марса и прислал больше миллиона снимков, в том числе марсианских лун Фобоса и Деймоса. «Одиссей» первым составил карту того, из каких химических элементов состоит поверхность Марса, помог понять, где там прячется лёд, и работал «почтальоном» для шести других миссий. А теперь сломался один из маховиков, которые его поворачивают, и почти кончилось топливо. «Чудесная, чудесная миссия», — попрощались в NASA.</p>
+   <ul class="facts"><li>25+ лет</li><li>100 000+ витков</li><li>1 млн+ снимков</li></ul>
+   <div class="quiz" data-q="odyssey"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://gizmodo.com/after-25-years-and-100000-orbits-nasas-mars-odyssey-has-finally-gone-quiet-2000851359">Gizmodo</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Красный Марс с белой полярной шапкой, вокруг пунктиром орбита, на ней золотистый аппарат с синей солнечной панелью спит, рядом буквы з-з-з и наклейка 25 лет">
+<defs><linearGradient id="oS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1238"/><stop offset="1" stop-color="#4a1f50"/></linearGradient>
+<radialGradient id="oM" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffb08a"/><stop offset=".6" stop-color="#e0603a"/><stop offset="1" stop-color="#9c3320"/></radialGradient>
+<linearGradient id="oG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#d9a21b"/></linearGradient>
+<linearGradient id="oP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fa8ff"/><stop offset="1" stop-color="#1d4f9c"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#oS)"/>
+<g fill="#fff"><circle cx="30" cy="40" r="1.5"/><circle cx="360" cy="30" r="1.5"/><circle cx="380" cy="200" r="1.3"/><circle cx="20" cy="250" r="1.3"/><circle cx="340" cy="270" r="1.5"/><circle cx="150" cy="20" r="1.2"/></g>
+<ellipse cx="220" cy="180" rx="170" ry="60" fill="none" stroke="#ff7eb3" stroke-width="2.5" stroke-dasharray="6 8" transform="rotate(-12 220 180)"/>
+<circle cx="220" cy="180" r="84" fill="url(#oM)" stroke="#3a1030" stroke-width="3.5"/>
+<path d="M184 110 Q220 90 256 110 Q238 122 220 120 Q202 122 184 110Z" fill="#fff" stroke="#3a1030" stroke-width="2"/>
+<g fill="#b8452a" opacity=".7"><path d="M160 170 q20 -12 40 0 q-6 18 -30 14z"/><path d="M230 200 q26 -10 44 6 q-14 16 -40 8z"/><path d="M196 236 q16 -6 30 2 q-10 10 -26 6z"/></g>
+<ellipse cx="190" cy="140" rx="30" ry="12" fill="#fff" opacity=".3" transform="rotate(-20 190 140)"/>
+<g transform="translate(86 90) rotate(-10)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-74" y="-12" width="52" height="24" fill="url(#oP)"/><path d="M-61 -12 V12 M-48 -12 V12 M-35 -12 V12" stroke="#9cc8ff" stroke-width="1.2"/><path d="M-22 0 H-12" stroke-width="3"/><rect x="-12" y="-16" width="34" height="32" rx="3" fill="url(#oG)"/><path d="M-6 -10 L16 10 M-6 10 L16 -10" stroke="#b8860b" stroke-width="1.2" opacity=".7"/><path d="M22 -4 L44 -26" stroke-width="2.5"/><circle cx="46" cy="-28" r="4" fill="#fff"/></g>
+<g font-family="Caveat,cursive" font-weight="700" fill="#ffd23f"><text x="136" y="58" font-size="22">z</text><text x="150" y="44" font-size="26">z</text><text x="168" y="28" font-size="30">Z</text></g>
+<g transform="translate(340 70) rotate(10)"><circle r="34" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/><text y="-2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="22" fill="#3a1030">25</text><text y="16" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#3a1030">лет</text></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="biocol" data-t="Дизайн: выставка «Биоцвет»">
+ <div class="wrap">
+  <div>
+   <span class="kick">Дизайн</span>
+   <h2>Розовые чернила из водорослей и плитка из грибницы</h2>
+   <p>В лондонском Музее Виктории и Альберта до ноября 2027 года идёт выставка «Биоцвет». Она про дизайнеров, которые берут цвет не у химических заводов, а у живой природы. Главная звезда — ткань Dulsea нидерландской дизайнерки Ниенке Хогвлит: её узор напечатан розовыми чернилами из красной водоросли. Водоросли растут быстро, им нужны только свет и солёная вода, а ещё они поглощают углекислый газ.</p>
+   <p>Рядом стоит деревянная ширма Chromatics финской студии Shimber. Краски на ней нет вовсе: цвет дают крошечные структуры в целлюлозе, как у павлиньего пера или крылышек жуков. Ещё есть красная плитка, выращенная из грибницы, и плакат, напечатанный на обычном струйном принтере… чернилами из бактерий. А сама выставка целиком собрана из материалов, которые уже где-то послужили.</p>
+   <ul class="facts"><li>V&amp;A, Лондон</li><li>До ноября 2027</li></ul>
+   <div class="quiz" data-q="biocol"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.dezeen.com/2026/12/11/va-biocolour-exhibition-natural-alternatives-toxic-industrial-colourants/">Dezeen</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Выставочный зал: на палке висит розовая ткань с белым узором из водорослей, внизу банка розовых чернил с водорослью, справа переливающаяся деревянная ширма">
+<defs><linearGradient id="vT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e8337a"/></linearGradient>
+<linearGradient id="vI" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe0e8"/><stop offset=".5" stop-color="#b48cff"/><stop offset="1" stop-color="#ff8cc6"/></linearGradient>
+<linearGradient id="vJ" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".4" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs>
+<rect width="400" height="300" fill="#fbe6ff"/>
+<rect y="250" width="400" height="50" fill="#e6c9d9"/><path d="M0 250 H400" stroke="#3a1030" stroke-width="3"/>
+<path d="M40 30 H220" stroke="#8a5a3c" stroke-width="8" stroke-linecap="round"/><path d="M40 30 H220" stroke="#3a1030" stroke-width="2" opacity=".4"/>
+<path d="M54 34 H206 V214 Q190 222 172 214 Q150 206 130 216 Q108 224 88 214 Q70 206 54 214Z" fill="url(#vT)" stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"><path d="M84 200 C78 170 98 150 90 120 C84 96 100 80 94 56"/><path d="M90 120 C102 112 110 116 116 106"/><path d="M92 160 C80 154 74 158 68 150"/><path d="M130 204 C138 176 120 150 132 120 C140 96 128 76 136 50"/><path d="M132 120 C120 112 112 116 108 106"/><path d="M128 170 C140 164 148 168 154 160"/><path d="M176 202 C170 176 186 156 178 128 C172 104 186 86 180 60"/><path d="M178 128 C190 122 196 126 200 118"/></g>
+<rect x="58" y="40" width="10" height="160" fill="#fff" opacity=".25"/>
+<g transform="translate(90 222)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><rect x="-26" y="-6" width="52" height="34" rx="8" fill="#ff7eb3"/><rect x="-28" y="-16" width="56" height="12" rx="4" fill="#ffd23f"/><path d="M-6 22 C-14 8 6 2 -2 -10" fill="none" stroke="#c21f63" stroke-width="3"/><rect x="-20" y="0" width="8" height="22" rx="3" fill="#fff" opacity=".5" stroke="none"/></g>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M250 70 H290 V250 H250Z" fill="url(#vI)"/><path d="M290 60 H330 V250 H290Z" fill="url(#vI)"/><path d="M330 70 H370 V250 H330Z" fill="url(#vI)"/></g>
+<g fill="url(#vJ)"><rect x="256" y="76" width="10" height="168"/><rect x="296" y="66" width="10" height="178"/><rect x="336" y="76" width="10" height="168"/></g>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M236 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M380 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="kai" data-t="Архитектура: бани-пирамиды Кенго Кумы">
+ <div class="wrap">
+  <div>
+   <span class="kick">Архитектура</span>
+   <h2>В Копенгагене открылись бани-пирамиды</h2>
+   <p>5 декабря на Бумажном острове в Копенгагене открылся Kai Water Culture House японского бюро Кенго Кумы. Это пять ступенчатых кирпичных пирамид, сложенных из 300 000 кирпичей ручной формовки. Внутрь через треугольные и квадратные окна падает пятнистый свет. Пирамиды повторяют скаты крыш на острове, а кирпич — дань датским мастерам.</p>
+   <p>Внутри 10 бассейнов на пяти этажах: 25-метровый для плавания, игровой с видом на гавань, бассейн под открытым небом прямо между пирамидами, японский горячий источник онсэн, а ещё «огненный» и «ледяной» бассейны. Первый этаж целиком стеклянный, а вокруг него идёт ступенчатый деревянный причал, с которого можно спуститься прямо в море. Ведущий архитектор Юки Икегучи говорит, что здание должно размыть границу между сушей и водой.</p>
+   <ul class="facts"><li>300 000 кирпичей</li><li>10 бассейнов</li></ul>
+   <div class="quiz" data-q="kai"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.dezeen.com/2026/12/05/kengo-kuma-kai-water-culture-house-copenhagen-2/">Dezeen</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="На берегу гавани пять ступенчатых кирпичных пирамид разной высоты с треугольными окнами, под ними стеклянный первый этаж, вокруг деревянный причал-ступени к воде, в воде плавает человек в розовой шапочке">
+<defs><linearGradient id="kS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc6dd"/><stop offset="1" stop-color="#fff2f7"/></linearGradient>
+<pattern id="kB" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="16" height="8" fill="#c8553d"/><path d="M0 0 H16 M0 4 H16 M4 0 V4 M12 4 V8" stroke="#8e3425" stroke-width="1"/></pattern>
+<linearGradient id="kSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#3a1030" stop-opacity=".15"/><stop offset="1" stop-color="#3a1030" stop-opacity=".25"/></linearGradient>
+<linearGradient id="kWa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8d8"/><stop offset="1" stop-color="#3a7f9c"/></linearGradient>
+<linearGradient id="kG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset="1" stop-color="#8fd3e6"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#kS)"/>
+<circle cx="340" cy="50" r="20" fill="#ffd23f" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M30 190 L80 96 L130 190Z" fill="url(#kB)"/><path d="M30 190 L80 96 L130 190Z" fill="url(#kSh)"/>
+<path d="M250 190 L305 86 L360 190Z" fill="url(#kB)"/><path d="M250 190 L305 86 L360 190Z" fill="url(#kSh)"/>
+<path d="M110 190 L170 70 L230 190Z" fill="url(#kB)"/><path d="M110 190 L170 70 L230 190Z" fill="url(#kSh)"/>
+<path d="M190 190 L232 110 L274 190Z" fill="url(#kB)"/><path d="M190 190 L232 110 L274 190Z" fill="url(#kSh)"/>
+<path d="M330 190 L362 128 L394 190Z" fill="url(#kB)"/><path d="M330 190 L362 128 L394 190Z" fill="url(#kSh)"/></g>
+<g fill="#ffe9a0" stroke="#3a1030" stroke-width="2"><path d="M160 150 L170 130 L180 150Z"/><path d="M72 160 L80 144 L88 160Z"/><path d="M296 150 L305 132 L314 150Z"/><path d="M226 166 L232 154 L238 166Z"/><rect x="164" y="160" width="12" height="12"/><rect x="299" y="160" width="12" height="12"/></g>
+<rect x="24" y="190" width="372" height="28" fill="url(#kG)" stroke="#3a1030" stroke-width="3"/>
+<path d="M70 190 V218 M130 190 V218 M190 190 V218 M250 190 V218 M310 190 V218 M370 190 V218" stroke="#3a1030" stroke-width="2"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="10" y="218" width="390" height="10" fill="#d9a46a"/><rect x="0" y="228" width="400" height="10" fill="#c48a4f"/><rect x="0" y="238" width="400" height="8" fill="#a8703c"/></g>
+<rect x="0" y="246" width="400" height="54" fill="url(#kWa)"/>
+<path d="M0 246 H400" stroke="#3a1030" stroke-width="3"/>
+<g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"><path d="M20 266 q10 -6 20 0 t20 0"/><path d="M300 280 q10 -6 20 0 t20 0"/><path d="M140 286 q10 -6 20 0 t20 0"/></g>
+<g transform="translate(232 270)" stroke="#3a1030" stroke-width="2.5"><ellipse cx="0" cy="4" rx="22" ry="5" fill="#fff" opacity=".5" stroke="none"/><circle cx="0" cy="-2" r="9" fill="#ffd9c2"/><path d="M-9 -4 A9 9 0 0 1 9 -4Z" fill="#ff7eb3"/><path d="M-26 2 q8 -8 16 0 M10 2 q8 -8 16 0" fill="none"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="shark" data-t="Наука: китовые акулы с камерами">
+ <div class="wrap">
+  <div>
+   <span class="kick">Наука</span>
+   <h2>Китовым акулам надели камеры — и узнали их секреты</h2>
+   <p>Китовая акула — самая большая рыба на свете, но что она делает в глубине, люди знали плохо. Учёные из Австралии на рифе Нингалу прикрепили молодым акулам к спинному плавнику датчики с маленькой камерой. Она снимала переднюю половину акулы, а через сутки сама отстёгивалась и всплывала.</p>
+   <p>Оказалось, что акулы едят не только у поверхности, как считалось, а по всей толще воды, до 70 метров вглубь и даже у самого дна. Чаще всего они «перекусывают» экономно: медленно скользят вниз с открытым ртом, пока не найдут густое облако криля, своей любимой еды, и тогда устраивают у поверхности настоящий пир. Всего учёные насчитали у них 36 разных видов поведения.</p>
+   <ul class="facts"><li>До 70 м вглубь</li><li>36 видов поведения</li></ul>
+   <div class="quiz" data-q="shark"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/12/261210215202.htm">ScienceDaily (The Conversation)</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Глубина океана со шкалой 0, 35 и 70 метров, китовая акула с камерой на плавнике скользит вниз с открытым ртом к облаку розового криля">
+<defs><linearGradient id="sW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe6ef"/><stop offset=".5" stop-color="#3f8fb0"/><stop offset="1" stop-color="#1c3f63"/></linearGradient>
+<linearGradient id="sB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d8fb8"/><stop offset="1" stop-color="#2f4b70"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#sW)"/>
+<path d="M0 14 Q50 6 100 14 T200 14 T300 14 T400 14" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+<g stroke="#fff" stroke-width="2.5" font-family="Rubik,sans-serif" font-weight="800" font-size="13"><path d="M360 20 V280" fill="none"/><path d="M352 20 H368 M352 150 H368 M352 280 H368" fill="none"/></g>
+<g font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#fff"><text x="374" y="25">0</text><text x="372" y="155">35</text><text x="372" y="285">70</text><text x="330" y="294" font-size="11">м</text></g>
+<g fill="#ff7eb3" opacity=".9"><circle cx="60" cy="250" r="3"/><circle cx="74" cy="262" r="2.5"/><circle cx="48" cy="268" r="2.5"/><circle cx="86" cy="246" r="2"/><circle cx="66" cy="276" r="2"/><circle cx="92" cy="270" r="2.5"/><circle cx="40" cy="252" r="2"/><circle cx="104" cy="258" r="2"/><circle cx="56" cy="236" r="2"/><circle cx="80" cy="282" r="2"/></g>
+<path d="M300 60 Q240 120 140 230" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 9" stroke-linecap="round" opacity=".8"/>
+<g transform="translate(196 156) rotate(-24) scale(.72) translate(-200 -205)">
+<g stroke="#3a1030" stroke-width="4" stroke-linejoin="round">
+<path d="M300 205 L372 128 Q356 204 378 282Z" fill="url(#sB)"/>
+<path d="M196 160 L222 104 L250 166Z" fill="url(#sB)"/>
+<path d="M150 252 L118 312 L186 258Z" fill="url(#sB)"/>
+<path d="M60 212 C60 168 108 150 172 148 C246 146 296 172 318 204 C292 236 236 258 170 258 C108 258 60 248 60 212Z" fill="url(#sB)"/></g>
+<path d="M64 226 C86 250 128 258 170 258 C236 258 292 236 318 204 C276 228 206 240 146 240 C104 240 76 234 64 226Z" fill="#e8f2f7" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"/>
+<path d="M60 206 Q62 226 84 236 Q100 228 112 218" fill="#3a1030" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="96" cy="194" r="6" fill="#3a1030"/><circle cx="94" cy="192" r="2" fill="#fff"/>
+<g fill="#fff"><circle cx="170" cy="170" r="5"/><circle cx="194" cy="188" r="4.5"/><circle cx="216" cy="172" r="5"/><circle cx="240" cy="192" r="4.5"/><circle cx="262" cy="178" r="4.5"/><circle cx="160" cy="198" r="4.5"/><circle cx="184" cy="212" r="4"/><circle cx="208" cy="204" r="4.5"/><circle cx="232" cy="216" r="4"/><circle cx="140" cy="166" r="4"/><circle cx="282" cy="198" r="3.5"/></g>
+<g transform="translate(222 120) rotate(14)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><rect x="-18" y="-11" width="36" height="22" rx="5" fill="#ffd23f"/><circle cx="-7" cy="0" r="7" fill="#3a1030"/><circle cx="-9" cy="-2" r="2.4" fill="#fff" stroke="none"/></g></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.3" opacity=".85"><circle cx="120" cy="80" r="4"/><circle cx="128" cy="62" r="3"/><circle cx="124" cy="46" r="2"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="lock" data-t="История: кодовый замок 1583 года">
+ <div class="wrap">
+  <div>
+   <span class="kick">История</span>
+   <h2>Кодовый замок XVI века открыли без ключа и без лома</h2>
+   <p>28 декабря 1583 года торговый корабль «Энн Фрэнсис» возвращался из Испании и разбился в шторм у пляжа Маргам в Уэльсе. Среди сокровищ, поднятых с него, нашёлся латунный кодовый висячий замок. Скорее всего, он запирал небольшой сундучок.</p>
+   <p>Ломать его никто не стал. Доктор Дэвид Уильямс из Кардиффского университета вместе с Музеем Уэльса просветил замок микротомографом, особым рентгеном, и увидел, как пазы внутри совпадают с буквами на колёсиках. Код оказался из четырёх букв: ANCE. Что лежало в сундучке, пока загадка. А свой кодовый замок ждёт тебя в задачнике!</p>
+   <ul class="facts"><li>1583 год</li><li>Код: ANCE</li></ul>
+   <div class="quiz" data-q="lock"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/12/261201005910.htm">ScienceDaily (Cardiff University)</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="На морском дне лежит большой латунный висячий замок с четырьмя колёсиками, на них буквы A, N, C, E, рядом рыбка и пузырьки">
+<defs><linearGradient id="lW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3df"/><stop offset="1" stop-color="#2f7c96"/></linearGradient>
+<linearGradient id="lG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#e0b040"/><stop offset="1" stop-color="#a87418"/></linearGradient>
+<linearGradient id="lD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a24a"/><stop offset=".5" stop-color="#fff2c2"/><stop offset="1" stop-color="#c9a24a"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#lW)"/>
+<g fill="#fff" opacity=".25"><path d="M60 0 H90 L70 200 H40Z"/><path d="M300 0 H330 L350 200 H316Z"/></g>
+<path d="M0 252 Q100 238 200 248 T400 244 V300 H0Z" fill="#f6dcb0" stroke="#3a1030" stroke-width="3"/>
+<path d="M150 130 V88 A50 50 0 0 1 250 88 V130" fill="none" stroke="#3a1030" stroke-width="26" stroke-linecap="round"/>
+<path d="M150 130 V88 A50 50 0 0 1 250 88 V130" fill="none" stroke="url(#lG)" stroke-width="18" stroke-linecap="round"/>
+<path d="M160 90 A40 40 0 0 1 200 50" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+<rect x="108" y="118" width="184" height="128" rx="22" fill="url(#lG)" stroke="#3a1030" stroke-width="4"/>
+<rect x="118" y="126" width="16" height="110" rx="8" fill="#fff" opacity=".35"/>
+<g stroke="#3a1030" stroke-width="3"><rect x="128" y="156" width="32" height="54" rx="6" fill="url(#lD)"/><rect x="168" y="156" width="32" height="54" rx="6" fill="url(#lD)"/><rect x="208" y="156" width="32" height="54" rx="6" fill="url(#lD)"/><rect x="248" y="156" width="32" height="54" rx="6" fill="url(#lD)"/></g>
+<g font-family="Rubik,sans-serif" font-weight="900" font-size="26" fill="#3a1030" text-anchor="middle"><text x="144" y="193">A</text><text x="184" y="193">N</text><text x="224" y="193">C</text><text x="264" y="193">E</text></g>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M330 120l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+<g transform="translate(60 90)" stroke="#3a1030" stroke-width="2"><path d="M-16 0 Q0 -12 16 0 Q0 12 -16 0Z" fill="#ff7eb3"/><path d="M16 0 L26 -8 L26 8Z" fill="#ff7eb3"/><circle cx="-8" cy="-2" r="2" fill="#3a1030"/></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="1.3" opacity=".85"><circle cx="300" cy="96" r="4"/><circle cx="306" cy="78" r="3"/><circle cx="302" cy="62" r="2"/></g>
+<g transform="translate(350 262)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M-20 0 Q0 -26 20 0Z" fill="#ffb3d1"/><path d="M-12 -2 L-6 -14 M0 -4 V-18 M12 -2 L6 -14" stroke-width="1.5"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="birds" data-t="Культура: птички из бивня мамонта">
+ <div class="wrap">
+  <div>
+   <span class="kick">Культура и история</span>
+   <h2>Две птички из бивня мамонта стали находкой года</h2>
+   <p>В пещере Холе-Фельс на юго-западе Германии, в горах Швабского Альба, археологи Тюбингенского университета нашли две крошечные фигурки из бивня мамонта. Каждая примерно 2 на 1 сантиметр, весят они 1,3 и 0,7 грамма. А возраст — около 40 000 лет.</p>
+   <p>Одна птичка целая и, похоже, сидит на яйцах: учёные думают, что это куропатка. Вторая — с раскинутыми крыльями: то ли взлетает, то ли садится, то ли танцует брачный танец. Находку назвали «находкой года», и до 4 апреля 2027 года её показывают в Музее доисторического периода в Блаубойрене на выставке с милым названием «Лёгкие как пёрышко».</p>
+   <ul class="facts"><li>~40 000 лет</li><li>1,3 и 0,7 г</li></ul>
+   <div class="quiz" data-q="birds"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/12/261201010146.htm">ScienceDaily (University of Tübingen)</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="В музейной витрине под лучом света на подставке две маленькие кремовые птички: одна сидит на яичках, другая раскинула крылья, справа большая лупа">
+<defs><linearGradient id="iB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a5c"/><stop offset="1" stop-color="#2a1238"/></linearGradient>
+<linearGradient id="iL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+<linearGradient id="iV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e0c79a"/></linearGradient>
+<linearGradient id="iP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb3"/><stop offset="1" stop-color="#c21f63"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#iB)"/>
+<path d="M150 0 H250 L340 230 H60Z" fill="url(#iL)"/>
+<rect x="60" y="226" width="280" height="22" rx="4" fill="url(#iP)" stroke="#3a1030" stroke-width="3"/>
+<rect x="80" y="248" width="240" height="52" fill="#7a2a5a" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<ellipse cx="126" cy="222" rx="8" ry="6" fill="#fff"/><ellipse cx="144" cy="224" rx="8" ry="6" fill="#fff"/>
+<path d="M104 212 C104 184 130 172 156 180 C170 172 186 176 184 190 L196 194 L182 198 C178 212 162 220 140 220 C116 220 104 220 104 212Z" fill="url(#iV)"/>
+<circle cx="172" cy="186" r="2.5" fill="#3a1030"/>
+<path d="M118 198 Q138 188 160 200" fill="none" stroke-width="2"/>
+<path d="M240 220 L246 196 L252 220" fill="none"/>
+<path d="M226 200 C214 170 222 150 248 160 C272 150 282 170 270 200 C262 210 236 210 226 200Z" fill="url(#iV)"/>
+<path d="M232 176 C206 160 196 136 206 122 C220 140 232 150 240 164Z" fill="url(#iV)"/>
+<path d="M262 176 C288 160 300 136 290 122 C276 140 264 150 256 164Z" fill="url(#iV)"/>
+<circle cx="248" cy="150" r="11" fill="url(#iV)"/>
+<path d="M246 140 L248 132 L251 140Z" fill="#e0b040" stroke-width="2"/></g>
+<circle cx="244" cy="148" r="2" fill="#3a1030"/><circle cx="252" cy="148" r="2" fill="#3a1030"/>
+<g transform="translate(346 108) rotate(30) scale(.8)" stroke="#3a1030" stroke-width="3"><rect x="-6" y="34" width="12" height="46" rx="5" fill="#ffd23f"/><circle cx="0" cy="0" r="36" fill="#bdeef5" fill-opacity=".45"/><circle cx="0" cy="0" r="36" fill="none" stroke-width="8" stroke="#3a1030"/><circle cx="0" cy="0" r="36" fill="none" stroke-width="4" stroke="#ffd23f"/><path d="M-18 -16 A24 24 0 0 1 4 -26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+<g font-family="Rubik,sans-serif" font-weight="800" font-size="14" fill="#fff"><text x="200" y="278" text-anchor="middle">≈ 40 000 лет</text></g>
+<g fill="#ffd23f"><path d="M60 50l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="dress" data-t="Мода: «платье мести» Дианы">
+ <div class="wrap">
+  <div>
+   <span class="kick">Мода</span>
+   <h2>«Платье мести» Дианы продали за рекордные $5,8 млн</h2>
+   <p>В 1994 году принцесса Диана пришла на гала-ужин в Лондоне в чёрном облегающем платье с открытыми плечами от греческой дизайнерки Кристины Стамболиан. В тот же день Чарльз в телеинтервью признался в измене, и платье сразу прозвали «платьем мести». С тех пор это один из самых знаменитых нарядов в истории моды.</p>
+   <p>На прошлой неделе его продали на аукционе Sotheby's в Нью-Йорке за 5,8 млн долларов. Ждали 150–300 тысяч, а вышло почти в двадцать раз больше верхней оценки. В Sotheby's говорят, что это мировой рекорд для одежды, проданной на аукционе. Кто покупатель — не говорят.</p>
+   <ul class="facts"><li>1994 год</li><li>$5,8 млн</li></ul>
+   <div class="quiz" data-q="dress"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://fashionunited.com/news/fashion/princess-dianas-revenge-dress-sells-for-5-8-million-dollars-at-sothebys/2026121076248">FashionUnited</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="На манекене чёрное облегающее платье с открытыми плечами, к нему привязан жёлтый ценник 5,8 миллиона долларов, рядом аукционный молоток">
+<defs><linearGradient id="dD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1a2e"/><stop offset=".45" stop-color="#5a3f60"/><stop offset="1" stop-color="#140a18"/></linearGradient>
+<linearGradient id="dS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2d2bd"/><stop offset="1" stop-color="#d9ad92"/></linearGradient>
+<linearGradient id="dW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a46a"/><stop offset="1" stop-color="#8a5a3c"/></linearGradient></defs>
+<rect width="400" height="300" fill="#ffd6e7"/>
+<g fill="#ffc0da"><circle cx="30" cy="30" r="7"/><circle cx="90" cy="70" r="7"/><circle cx="30" cy="130" r="7"/><circle cx="370" cy="40" r="7"/><circle cx="330" cy="140" r="7"/><circle cx="60" cy="230" r="7"/></g>
+<path d="M0 262 H400" stroke="#3a1030" stroke-width="3"/><rect y="262" width="400" height="38" fill="#e8b8cf"/>
+<path d="M190 232 V270 M160 274 H220" stroke="#3a1030" stroke-width="6" stroke-linecap="round"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M186 40 h28 v18 h-28z" fill="url(#dS)"/>
+<path d="M150 76 Q150 58 186 56 H214 Q250 58 250 76 L246 90 H154Z" fill="url(#dS)"/>
+<path d="M146 92 Q200 82 254 92 L248 124 Q236 140 232 156 Q246 196 252 232 H148 Q154 196 168 156 Q164 140 152 124Z" fill="url(#dD)"/>
+</g>
+<path d="M176 100 Q172 150 182 222" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+<path d="M232 156 Q200 162 168 156" fill="none" stroke="#7a5a80" stroke-width="2"/>
+<path d="M252 120 Q286 110 300 128" fill="none" stroke="#3a1030" stroke-width="2"/>
+<g transform="translate(316 142) rotate(14)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M-22 -24 H46 V24 H-22 L-38 0Z" fill="#ffd23f"/><circle cx="-22" cy="0" r="4" fill="#fff"/><text x="12" y="-2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="17" fill="#3a1030" stroke="none">$5,8</text><text x="12" y="16" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#3a1030" stroke="none">млн</text></g>
+<g transform="translate(86 214) rotate(-28)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><rect x="-6" y="0" width="12" height="62" rx="5" fill="url(#dW)"/><rect x="-28" y="-20" width="56" height="24" rx="8" fill="url(#dW)"/><rect x="-30" y="-22" width="10" height="28" rx="4" fill="#ffd23f"/><rect x="20" y="-22" width="10" height="28" rx="4" fill="#ffd23f"/></g>
+<rect x="44" y="246" width="70" height="16" rx="5" fill="url(#dW)" stroke="#3a1030" stroke-width="3"/>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M290 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M120 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="train" data-t="Путешествия: ночные поезда">
+ <div class="wrap">
+  <div>
+   <span class="kick">Путешествия</span>
+   <h2>За полярный круг и в Альпы — на ночном поезде</h2>
+   <p>13 декабря в Европе сменилось железнодорожное расписание, и есть новости для любительниц ночных поездов. Шведская компания SJ снова пускает поезд Стокгольм — Нарвик без пересадок, с купе и спальными вагонами. Ехать около 18,5 часа: через полярный круг к норвежским фьордам. В начале года этот поезд обрезали и он доезжал только до шведского Будена.</p>
+   <p>А с 18 декабря по 26 марта раз в неделю ходит лыжный Travelski Night Express: из Амстердама через Роттердам, Антверпен и Брюссель прямо в Альпы, в Бур-Сен-Морис. Засыпаешь в Нидерландах, просыпаешься у подъёмников. И на будущее: в марте 2027 года новая компания Nox запустит поезд Гамбург — Мюнхен, где у каждого пассажира своя «капсула»: днём рабочее место, ночью кровать. Билеты от 65 евро.</p>
+   <ul class="facts"><li>~18,5 часа до Нарвика</li><li>Nox — от €65</li></ul>
+   <div class="quiz" data-q="train"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://nightride.com/en/blog/night-train-2027-timetable-changes">Nightride</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Ночь, по небу переливается северное сияние, светит месяц, на фоне заснеженных гор едет ночной поезд с жёлтыми окнами">
+<defs><linearGradient id="nS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1240"/><stop offset="1" stop-color="#5a2a5c"/></linearGradient>
+<linearGradient id="nA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ccf8e" stop-opacity="0"/><stop offset=".3" stop-color="#3ccf8e" stop-opacity=".8"/><stop offset=".7" stop-color="#ff7eb3" stop-opacity=".8"/><stop offset="1" stop-color="#ff7eb3" stop-opacity="0"/></linearGradient>
+<linearGradient id="nT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb3"/><stop offset="1" stop-color="#c21f63"/></linearGradient>
+<linearGradient id="nM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7c6e8"/><stop offset="1" stop-color="#8a73a8"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#nS)"/>
+<path d="M0 90 C80 40 140 110 220 60 C290 20 340 70 400 40 L400 70 C340 100 290 50 220 92 C140 140 80 70 0 122Z" fill="url(#nA)"/>
+<g fill="#fff"><circle cx="30" cy="30" r="1.5"/><circle cx="120" cy="20" r="1.2"/><circle cx="260" cy="24" r="1.5"/><circle cx="380" cy="110" r="1.3"/><circle cx="160" cy="130" r="1.2"/><circle cx="60" cy="150" r="1.3"/></g>
+<path d="M334 30 A22 22 0 1 0 352 64 A18 18 0 1 1 334 30Z" fill="#ffd23f" stroke="#3a1030" stroke-width="2.5"/>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><path d="M-10 220 L80 120 L150 190 L220 100 L310 200 L360 150 L420 220Z" fill="url(#nM)"/></g>
+<g fill="#fff" stroke="#3a1030" stroke-width="2" stroke-linejoin="round"><path d="M80 120 L58 144 L70 140 L80 150 L92 138 L102 142Z"/><path d="M220 100 L196 126 L210 120 L222 132 L234 120 L246 128Z"/><path d="M360 150 L346 166 L356 162 L366 170 L376 166Z"/></g>
+<path d="M0 226 Q100 214 200 222 T400 218 V300 H0Z" fill="#fff" stroke="#3a1030" stroke-width="3"/>
+<path d="M0 262 H400" stroke="#3a1030" stroke-width="4"/><path d="M0 268 H400" stroke="#8c7d8c" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="2"><path d="M20 262 V272 M60 262 V272 M100 262 V272 M140 262 V272 M180 262 V272 M220 262 V272 M260 262 V272 M300 262 V272 M340 262 V272 M380 262 V272"/></g>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round">
+<path d="M298 222 H352 Q376 222 380 248 V256 H298Z" fill="url(#nT)"/>
+<rect x="196" y="222" width="96" height="34" rx="6" fill="url(#nT)"/>
+<rect x="94" y="222" width="96" height="34" rx="6" fill="url(#nT)"/>
+<rect x="-8" y="222" width="96" height="34" rx="6" fill="url(#nT)"/></g>
+<g fill="#ffe680" stroke="#3a1030" stroke-width="2"><rect x="8" y="230" width="18" height="12" rx="2"/><rect x="34" y="230" width="18" height="12" rx="2"/><rect x="60" y="230" width="18" height="12" rx="2"/><rect x="108" y="230" width="18" height="12" rx="2"/><rect x="134" y="230" width="18" height="12" rx="2"/><rect x="160" y="230" width="18" height="12" rx="2"/><rect x="210" y="230" width="18" height="12" rx="2"/><rect x="236" y="230" width="18" height="12" rx="2"/><rect x="262" y="230" width="18" height="12" rx="2"/><path d="M350 228 H364 Q372 230 374 242 H350Z"/></g>
+<g fill="#3a1030"><circle cx="20" cy="258" r="5"/><circle cx="70" cy="258" r="5"/><circle cx="114" cy="258" r="5"/><circle cx="170" cy="258" r="5"/><circle cx="216" cy="258" r="5"/><circle cx="272" cy="258" r="5"/><circle cx="314" cy="258" r="5"/><circle cx="364" cy="258" r="5"/></g>
+<circle cx="382" cy="250" r="4" fill="#ffe680" stroke="#3a1030" stroke-width="1.5"/>
+</svg>
+ </div>
+</article>
+
+<article class="band art" id="cook" data-t="Еда: готовить дома полезно для памяти">
+ <div class="wrap">
+  <div>
+   <span class="kick">Еда</span>
+   <h2>Готовить дома — настоящая зарядка для мозга</h2>
+   <p>Японские учёные шесть лет наблюдали почти 11 000 человек старше 65 лет. Их спрашивали, как часто они готовят еду с нуля и что умеют на кухне: почистить фрукты и овощи, потушить рагу и так далее.</p>
+   <p>Те, кто готовил хотя бы раз в неделю, реже сталкивались с деменцией: у мужчин риск был ниже примерно на 23%, у женщин — на 27%. Сильнее всего связь проявилась у тех, кто готовить почти не умел: у них риск оказался ниже на 67%. Важная оговорка: это наблюдение, а не доказательство, что готовка лечит. Но идея приятная: придумать меню, всё купить, порезать, рассчитать время, попробовать — это и правда работа для головы. Так что вечерняя паста — немножко фитнес для мозга.</p>
+   <ul class="facts"><li>~11 000 человек</li><li>6 лет наблюдений</li></ul>
+   <div class="quiz" data-q="cook"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/12/261209060303.htm">ScienceDaily</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="На плите розовая кастрюля, из неё идёт пар в форме сердечка, рядом деревянная ложка, морковка и помидор на доске">
+<defs><linearGradient id="cP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#e8337a"/></linearGradient>
+<linearGradient id="cW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b884"/><stop offset="1" stop-color="#b07a46"/></linearGradient>
+<radialGradient id="cT" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ff9a8a"/><stop offset="1" stop-color="#d8322a"/></radialGradient></defs>
+<rect width="400" height="300" fill="#ffe8f1"/>
+<g stroke="#ffd0e2" stroke-width="2"><path d="M0 40 H400 M0 80 H400 M0 120 H400 M0 160 H400 M40 0 V190 M80 0 V190 M120 0 V190 M160 0 V190 M200 0 V190 M240 0 V190 M280 0 V190 M320 0 V190 M360 0 V190"/></g>
+<rect x="0" y="190" width="400" height="110" fill="#5a2a5c" stroke="#3a1030" stroke-width="3"/>
+<rect x="0" y="190" width="400" height="14" fill="#7a3a7c"/>
+<g stroke="#3a1030" stroke-width="3"><ellipse cx="150" cy="200" rx="66" ry="8" fill="#3a1030"/></g>
+<path d="M130 70 C110 54 92 72 112 92 L130 108 L148 92 C168 72 150 54 130 70Z" fill="#fff" stroke="#3a1030" stroke-width="2.5" opacity=".95"/>
+<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M150 118 C140 108 160 100 150 88"/><path d="M180 116 C170 104 190 96 180 82"/><path d="M120 118 C112 110 124 104 118 96"/></g>
+<g stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round">
+<path d="M78 136 H90 M210 136 H222" stroke-width="8" stroke-linecap="round"/>
+<path d="M90 124 H210 V180 Q210 198 190 198 H110 Q90 198 90 180Z" fill="url(#cP)"/>
+<rect x="84" y="116" width="132" height="14" rx="6" fill="#ff7eb3"/></g>
+<rect x="100" y="138" width="12" height="50" rx="6" fill="#fff" opacity=".35"/>
+<g fill="#fff" stroke="#3a1030" stroke-width="2"><circle cx="150" cy="160" r="9"/><circle cx="168" cy="166" r="5"/></g>
+<g transform="translate(226 82) rotate(30)" stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><rect x="-5" y="0" width="10" height="90" rx="5" fill="url(#cW)"/><ellipse cx="0" cy="-8" rx="14" ry="20" fill="url(#cW)"/></g>
+<rect x="250" y="206" width="130" height="40" rx="8" fill="url(#cW)" stroke="#3a1030" stroke-width="3"/>
+<g stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><path d="M270 222 L338 210 Q346 216 340 224 L272 230Z" fill="#ff9a3c"/><path d="M338 210 l12 -10 M340 214 l14 -4 M338 208 l6 -12" stroke="#2f9e5f" stroke-width="3" stroke-linecap="round"/><circle cx="356" cy="230" r="14" fill="url(#cT)"/><path d="M350 218 l6 4 6 -4" fill="none" stroke="#2f9e5f" stroke-width="3"/></g>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M300 60l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M60 50l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>
+ </div>
+</article>
+
+<article class="band art flip" id="cinema" data-t="Календарь: «Мстители: Судный день»">
+ <div class="wrap">
+  <div>
+   <span class="kick">Отметь в календаре</span>
+   <h2>18 декабря — «Мстители: Судный день»</h2>
+   <p>В пятницу, 18 декабря, в кино выходят «Мстители: Судный день» братьев Энтони и Джо Руссо. Главный злодей — Доктор Дум, и играет его Роберт Дауни-младший, тот самый Железный человек. Актёров в фильме больше трёх десятков: Крис Хемсворт, Флоренс Пью, Педро Паскаль, Ванесса Кирби, Том Хиддлстон, а ещё Иэн Маккеллен и Патрик Стюарт.</p>
+   <p>Билеты в США начали продавать ещё летом, и предпродажи били рекорды. А в тот же день выходит «Дюна: Часть третья», про которую мы писали в первом номере. Так что 18-е можно смело записывать как главный киновечер декабря. Остаётся только выбрать, на что идти первым, и купить побольше попкорна.</p>
+   <ul class="facts"><li>Пятница, 18 декабря</li><li>Две большие премьеры</li></ul>
+   <div class="quiz" data-q="cinema"></div>
+   <div class="row"><div class="vote"></div></div>
+   <p class="src">Источник: <a href="https://www.syfy.com/syfy-wire/everything-to-know-about-avengers-doomsday-plot-cast-release-date-more">SYFY</a>, <a href="https://www.cinemablend.com/movies/features/dune-part-three-what-we-know">CinemaBlend</a></p>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Листок календаря с надписью декабрь и большим числом 18, рядом полосатое ведёрко попкорна, два жёлтых билета и киноплёнка">
+<defs><linearGradient id="mP" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1dce6"/></linearGradient>
+<radialGradient id="mC" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#f5d77a"/></radialGradient></defs>
+<rect width="400" height="300" fill="#ffd6e7"/>
+<g fill="#ffc0da"><circle cx="30" cy="30" r="7"/><circle cx="370" cy="40" r="7"/><circle cx="30" cy="270" r="7"/><circle cx="380" cy="270" r="7"/><circle cx="200" cy="20" r="7"/></g>
+<g transform="rotate(-6 130 150)" stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round"><rect x="50" y="56" width="160" height="180" rx="14" fill="url(#mP)"/><path d="M50 70 Q50 56 64 56 H196 Q210 56 210 70 V100 H50Z" fill="#e8337a"/><circle cx="90" cy="56" r="7" fill="#fff"/><circle cx="170" cy="56" r="7" fill="#fff"/><text x="130" y="88" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="18" fill="#fff" stroke="none">ДЕКАБРЬ</text><text x="130" y="196" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="88" fill="#3a1030" stroke="none">18</text><text x="130" y="224" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#8a5a78" stroke="none">пятница</text></g>
+<g stroke="#3a1030" stroke-width="3" stroke-linejoin="round"><circle cx="276" cy="104" r="16" fill="url(#mC)"/><circle cx="300" cy="94" r="16" fill="url(#mC)"/><circle cx="326" cy="100" r="16" fill="url(#mC)"/><circle cx="350" cy="110" r="14" fill="url(#mC)"/><circle cx="288" cy="80" r="13" fill="url(#mC)"/><circle cx="314" cy="76" r="14" fill="url(#mC)"/><circle cx="338" cy="86" r="12" fill="url(#mC)"/>
+<path d="M262 112 H364 L346 250 H280Z" fill="#fff"/></g>
+<g fill="#e8337a"><path d="M276 114 H294 L298 248 H282Z"/><path d="M314 114 H332 L328 248 H314Z"/></g>
+<path d="M262 112 H364 L346 250 H280Z" fill="none" stroke="#3a1030" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="268" y="114" width="8" height="120" fill="#fff" opacity=".5"/>
+<g transform="translate(206 254) rotate(-10)" stroke="#3a1030" stroke-width="2.5"><path d="M-40 -16 H40 V-6 A6 6 0 0 0 40 6 V16 H-40 V6 A6 6 0 0 0 -40 -6Z" fill="#ffd23f"/><path d="M-14 -16 V16" stroke-dasharray="3 3"/><text x="12" y="5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="12" fill="#3a1030" stroke="none">КИНО</text></g>
+<g transform="translate(222 278) rotate(4)" stroke="#3a1030" stroke-width="2.5"><path d="M-40 -14 H40 V-5 A6 6 0 0 0 40 5 V14 H-40 V5 A6 6 0 0 0 -40 -5Z" fill="#ff7eb3"/><path d="M-14 -14 V14" stroke-dasharray="3 3"/></g>
+<g transform="translate(330 280) rotate(-4)"><rect x="-50" y="-14" width="100" height="28" fill="#3a1030"/><g fill="#fff"><rect x="-46" y="-11" width="6" height="5"/><rect x="-32" y="-11" width="6" height="5"/><rect x="-18" y="-11" width="6" height="5"/><rect x="-4" y="-11" width="6" height="5"/><rect x="10" y="-11" width="6" height="5"/><rect x="24" y="-11" width="6" height="5"/><rect x="38" y="-11" width="6" height="5"/><rect x="-46" y="6" width="6" height="5"/><rect x="-32" y="6" width="6" height="5"/><rect x="-18" y="6" width="6" height="5"/><rect x="-4" y="6" width="6" height="5"/><rect x="10" y="6" width="6" height="5"/><rect x="24" y="6" width="6" height="5"/><rect x="38" y="6" width="6" height="5"/></g></g>
+<g fill="#ffd23f" stroke="#3a1030" stroke-width="1.5"><path d="M240 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+</svg>
+ </div>
+</article>
+<style>
+.an{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:10px}
+.an li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.an .mix{display:flex;flex-wrap:wrap;gap:4px}
+.an .mix b{width:28px;height:32px;display:grid;place-items:center;background:#ffe8f1;border:2px solid #3a1030;border-radius:6px;font-size:16px}
+.an small{font-size:13px;color:#5a587a}
+.an input,.ord select{font:600 16px Rubik,sans-serif;min-height:44px;border:2px solid #3a1030;border-radius:10px;padding:0 10px;background:#fff;color:#3a1030;width:100%;text-transform:uppercase}
+.an input.good{background:#d8f7e7}
+.ord label{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;margin:6px 0;font-weight:600;font-size:15px}
+.ord select{text-transform:none}
+.lockbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe9a0,#e0b040 55%,#a87418);border:3px solid #3a1030;border-radius:22px;padding:16px 12px;margin:6px 0 12px}
+.disc{display:grid;justify-items:center;gap:4px}
+.disc button{width:48px;min-height:36px;border-radius:10px;border:2px solid #3a1030;background:#fff;color:#3a1030;font-weight:900;cursor:pointer}
+.disc b{width:48px;height:58px;display:grid;place-items:center;background:linear-gradient(#c9a24a,#fff2c2 50%,#c9a24a);border:3px solid #3a1030;border-radius:8px;font-size:28px}
+.lockq{padding-left:20px;margin:0 0 10px;font-size:15px}
+</style>
+<section class="band short"><div class="wrap">
+ <h2>Коротко</h2>
+ <div class="shorts">
+  <div><b>Скульптуры обросли жизнью</b><p>У Майами-Бич на дне лежат бетонные скульптуры проекта Reefline: он задуман как искусственный риф длиной в 7 миль. На первых фигурах уже живут губки, ежи и мшанки, приплывают акулы-няньки и скаты-манты. Живой массы там стало почти в 5 раз больше. Следующей опустят 26-тонную скульптуру-сердце синего кита.</p><p class="src">Источник: <a href="https://www.dezeen.com/2026/12/11/reefline-underwater-sculpture-habitats-miami-art-week-2026/">Dezeen</a></p></div>
+  <div><b>Гигантский кузнечик возвращается</b><p>Вета-пунга — самое тяжёлое насекомое из родни кузнечиков, живёт в Новой Зеландии. Когда-то в природе осталась лишь крошечная популяция на одном острове. Зоопарк Окленда и друзья вырастили и выпустили на острова без крыс больше 11 000 вета, и теперь статус вида сменился с «под угрозой исчезновения» на «численность растёт».</p><p class="src">Источник: <a href="https://www.sciencedaily.com/releases/2026/11/261130075024.htm">ScienceDaily</a></p></div>
+  <div><b>Шрифт, который не читает ИИ</b><p>Студия Public Letters вместе с австралийским университетом RMIT сделала шрифт Sans AI. Человек видит обычный текст, а нейросеть, которая пытается его «утащить», получает бессмыслицу из пустых квадратиков. Придумали его, чтобы авторы могли защищать свои сценарии и тексты.</p><p class="src">Источник: <a href="https://www.dezeen.com/2026/12/10/sans-ai-font/">Dezeen</a></p></div>
+ </div>
+</div></section>
+
+<section class="band tasks" id="tasks">
+ <div class="wrap">
+  <h2 class="big">Задачник</h2>
+  <p class="lead">Ответы спрятаны в статьях этого номера. Каждое решённое задание — плюс балл.</p>
+  <div class="grid">
+   <div class="task wide" id="t-lock">
+    <h3>Кодовый замок</h3>
+    <p class="how">Как в Кардиффе, только без рентгена. Код — четыре буквы, каждая первая буква ответа. Крути колёсики и открывай. Получится слово, которое любят все рыбы и акулы этого номера.</p>
+    <ol class="lockq">
+     <li>Планета, у которой расцепились два зонда.</li>
+     <li>Как зовут аппарат, который 25 лет кружил у Марса?</li>
+     <li>Кого стало больше в реках Англии?</li>
+     <li>Европейское космическое агентство коротко, три буквы.</li>
+    </ol>
+    <div class="lockbox" id="lockbox"></div>
+    <button class="go" id="chkLock" type="button">Открыть замок</button>
+    <div class="res" id="resLock"></div>
+   </div>
+   <div class="task" id="t-an">
+    <h3>Анаграммы</h3>
+    <p class="how">Буквы перепутались. Собери шесть слов из номера. Ё можно писать как Е.</p>
+    <ul class="an" id="an"></ul>
+    <button class="go" id="chkAn" type="button">Проверить</button>
+    <div class="res" id="resAn"></div>
+   </div>
+   <div class="task ord" id="t-ord">
+    <h3>Расставь по порядку</h3>
+    <p class="how">От самого древнего (1) к самому свежему (5). Годы — в статьях.</p>
+    <div id="ord"></div>
+    <button class="go" id="chkOrd" type="button">Проверить</button>
+    <div class="res" id="resOrd"></div>
+   </div>
+   <div class="task wide logic" id="t-logic">
+    <h3>Логическая задачка</h3>
+    <p class="how">Четыре подруги на каникулах едут в четыре разных места из этого номера: в Копенгаген, Лондон, Нарвик и на риф Нингалу. Кто куда?</p>
+    <ol>
+     <li>Аня терпеть не может холод: она не едет ни в Нарвик, ни в Копенгаген.</li>
+     <li>Белла мечтает поплавать в бассейне между кирпичными пирамидами.</li>
+     <li>Вика не любит ни поезда, ни акул.</li>
+    </ol>
+    <div id="logic"></div>
+    <button class="go" id="chkLogic" type="button">Проверить</button>
+    <div class="res" id="resLogic"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band end">
+ <div class="wrap">
+  <div class="diploma" aria-live="polite">
+   <div class="hand">Диплом читательницы №5</div>
+   <div class="pts" id="dpts">0</div>
+   <div>баллов из 19</div>
+   <div class="rank" id="drank">Начни с любого задания</div>
+  </div>
+  <div>
+   <h2>Понравился номер?</h2>
+   <p>Отмечай статьи сердечком или «не моё», потом нажми кнопку и отправь отзыв Джалалу — он передаст его в редакцию, и следующий номер подстроится под тебя.</p>
+   <button class="go" id="fb" type="button">Скопировать отзыв</button>
+   <div id="out" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band pdd" id="pdd">
+ <div class="wrap">
+  <div>
+   <span class="kick">ПДД для заюш · простой</span>
+   <h2>Заюш, впереди вот такой синий знак</h2>
+   <p>Разминка. Ты едешь по тихой улице без светофоров. Впереди синий квадрат, в нём белый треугольник с человечком на полосках. А у края дороги бабушка с пакетами уже ставит ногу на зебру.</p>
+   <div class="quiz" data-q="pdd"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Знак: синий квадрат с белой каймой, внутри белый треугольник, в нём чёрный шагающий человечек на полосках зебры">
+   <defs><linearGradient id="p1B" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f8de0"/><stop offset="1" stop-color="#1550a8"/></linearGradient></defs>
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#ffc0da"><circle cx="50" cy="50" r="7"/><circle cx="350" cy="250" r="7"/><circle cx="350" cy="50" r="7"/><circle cx="50" cy="250" r="7"/></g>
+   <rect x="193" y="196" width="14" height="104" rx="4" fill="#8c7d8c" stroke="#3a1030" stroke-width="3"/>
+   <rect x="114" y="28" width="172" height="172" rx="16" fill="#fff" stroke="#3a1030" stroke-width="4"/>
+   <rect x="122" y="36" width="156" height="156" rx="10" fill="url(#p1B)"/>
+   <path d="M200 50 L268 176 H132Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+   <g fill="#1a1a1a"><rect x="152" y="160" width="18" height="8"/><rect x="176" y="160" width="18" height="8"/><rect x="200" y="160" width="18" height="8"/><rect x="224" y="160" width="18" height="8"/></g>
+   <circle cx="204" cy="92" r="8" fill="#1a1a1a"/>
+   <g stroke="#1a1a1a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M202 104 L196 130"/><path d="M196 130 L184 154"/><path d="M196 130 L212 154"/><path d="M200 110 L186 124"/><path d="M200 110 L216 120"/></g>
+   <path d="M136 46 H190" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+   <path d="M318 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd23f" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+
+ <div class="wrap flip">
+  <div>
+   <span class="kick">ПДД для заюш · простой</span>
+   <h2>Зай, а что запрещает этот знак?</h2>
+   <p>Белый круг в красной рамке, в нём две машинки рядом: левая красная, правая чёрная. Впереди тебя ползёт фургон, и очень хочется его обогнать.</p>
+   <div class="quiz" data-q="pdd2"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Знак: белый круг с красной каймой, внутри две машины вид сзади, левая красная, правая чёрная">
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#ffc0da"><circle cx="50" cy="50" r="7"/><circle cx="350" cy="250" r="7"/><circle cx="350" cy="50" r="7"/><circle cx="50" cy="250" r="7"/></g>
+   <rect x="193" y="196" width="14" height="104" rx="4" fill="#8c7d8c" stroke="#3a1030" stroke-width="3"/>
+   <circle cx="200" cy="118" r="90" fill="#fff" stroke="#3a1030" stroke-width="4"/>
+   <circle cx="200" cy="118" r="74" fill="#fff" stroke="#d81e2c" stroke-width="16"/>
+   <g transform="translate(166 122)"><path d="M-26 -22 Q-24 -36 -12 -36 H12 Q24 -36 26 -22 L30 -14 V12 H-30 V-14Z" fill="#d81e2c"/><rect x="-26" y="12" width="10" height="10" rx="2" fill="#d81e2c"/><rect x="16" y="12" width="10" height="10" rx="2" fill="#d81e2c"/><rect x="-18" y="-30" width="36" height="12" rx="3" fill="#fff"/><rect x="-24" y="-6" width="10" height="6" rx="2" fill="#fff"/><rect x="14" y="-6" width="10" height="6" rx="2" fill="#fff"/></g>
+   <g transform="translate(234 122)"><path d="M-26 -22 Q-24 -36 -12 -36 H12 Q24 -36 26 -22 L30 -14 V12 H-30 V-14Z" fill="#1a1a1a"/><rect x="-26" y="12" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="16" y="12" width="10" height="10" rx="2" fill="#1a1a1a"/><rect x="-18" y="-30" width="36" height="12" rx="3" fill="#fff"/><rect x="-24" y="-6" width="10" height="6" rx="2" fill="#fff"/><rect x="14" y="-6" width="10" height="6" rx="2" fill="#fff"/></g>
+   <ellipse cx="160" cy="56" rx="22" ry="8" fill="#fff" opacity=".5" transform="rotate(-25 160 56)"/>
+   <path d="M318 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd23f" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+
+ <div class="wrap">
+  <div>
+   <span class="kick">ПДД для заюш · сложный</span>
+   <h2>Заюш, выезжаешь со двора на улицу</h2>
+   <p>Ты аккуратно выезжаешь со двора. Сначала нужно пересечь тротуар, а по нему как раз идёт девушка с собачкой. Дальше улица, и слева по ближней полосе едет голубая машина. У тебя знаков нет, у них тоже.</p>
+   <div class="quiz" data-q="pdd3"></div>
+  </div>
+  <svg class="pic" viewBox="0 0 400 300" role="img" aria-label="Вид сверху: горизонтальная улица с полосой в каждую сторону, внизу тротуар, из двора снизу к тротуару подъезжает розовая машина, по тротуару идёт девушка с собачкой, слева по ближней полосе едет голубая машина">
+   <rect width="400" height="300" fill="#ffd6e7"/>
+   <g fill="#6fdc9a" stroke="#3a1030" stroke-width="2"><circle cx="40" cy="30" r="20"/><circle cx="360" cy="26" r="18"/><circle cx="60" cy="268" r="22"/><circle cx="340" cy="272" r="22"/></g>
+   <rect x="0" y="54" width="400" height="120" fill="#8c7d8c"/>
+   <g stroke="#fff" stroke-width="4"><line x1="0" y1="58" x2="400" y2="58"/><line x1="0" y1="170" x2="400" y2="170"/></g>
+   <line x1="0" y1="114" x2="400" y2="114" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/>
+   <rect x="0" y="174" width="400" height="36" fill="#e6c9d9"/>
+   <path d="M0 174 H400 M0 210 H150 M250 210 H400" stroke="#3a1030" stroke-width="2.5"/>
+   <rect x="150" y="210" width="100" height="90" fill="#a597a5"/>
+   <path d="M150 210 V300 M250 210 V300" stroke="#3a1030" stroke-width="2.5"/>
+   <path d="M150 192 H290" stroke="#3ccf8e" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+   <path d="M60 142 H170" stroke="#5fa8ff" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>
+   <g transform="translate(200 248)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-15" y="-26" width="30" height="52" rx="9" fill="#ff7eb3"/><rect x="-11" y="-18" width="22" height="13" rx="3" fill="#fff"/><path d="M-4 8c-5-7 4-10 4-4 0-6 9-3 4 4l-4 4z" fill="#fff" stroke-width="1.5"/><circle cx="12" cy="-24" r="4" fill="#ffd23f" stroke-width="1.5"/></g>
+   <g transform="translate(46 142) rotate(90)" stroke="#3a1030" stroke-width="2.5" stroke-linejoin="round"><rect x="-15" y="-27" width="30" height="54" rx="9" fill="#5fa8ff"/><rect x="-11" y="-19" width="22" height="12" rx="3" fill="#fff"/><rect x="-11" y="12" width="22" height="9" rx="3" fill="#fff"/></g>
+   <g transform="translate(132 192)" stroke="#3a1030" stroke-width="2"><circle cx="0" cy="0" r="9" fill="#ffd9c2"/><path d="M-9 -2 A9 9 0 0 1 9 -2 L6 4 L-6 4Z" fill="#8a3c2c"/><path d="M9 0 L24 2" fill="none" stroke-width="1.5"/><ellipse cx="30" cy="2" rx="7" ry="5" fill="#fff"/><circle cx="35" cy="-1" r="3" fill="#fff"/></g>
+   <g font-family="Rubik,sans-serif" font-weight="800" font-size="13" fill="#3a1030"><text x="262" y="262">это ты</text><text x="262" y="232">двор</text><text x="300" y="197">тротуар</text></g>
+   <path d="M258 258 H218" stroke="#3a1030" stroke-width="2"/>
+  </svg>
+ </div>
+</section>
+
+<p class="band foot">Следующий номер — в среду, 16 декабря. Сделано с любовью для Вали.</p>
+<div class="bar" aria-live="polite">Баллы: <b id="score">0</b> / 19</div>
+
+<script>
+{
+const Q={
+ fish:['Каких рыб в реках Англии стало меньше?',['Гольянов и бычков','Лососей и угрей, которые ходят из рек в море','Вообще всех рыб'],1],
+ bepi:['Что будет изучать японский аппарат Mio?',['Магнитное поле Меркурия','Кольца Меркурия','Океан под льдом Меркурия'],0],
+ odyssey:['В честь чего назвали «Марс Одиссей»?',['В честь собаки главного инженера','В честь фантастики «Космическая одиссея 2001 года»','В честь греческого острова'],1],
+ biocol:['Откуда цвет у ширмы Chromatics?',['Из свекольного сока','Из крошечных структур в целлюлозе, как у павлиньего пера','Из розового лака для ногтей'],1],
+ kai:['Из чего сложены бани-пирамиды в Копенгагене?',['Из стеклянных блоков','Из кирпича ручной формовки','Изо льда, который тает к лету'],1],
+ shark:['Как глубоко китовые акулы, оказывается, ищут еду?',['Только у самой поверхности','До 70 метров и даже у дна','Только на глубине 3 км'],1],
+ lock:['Как узнали код старинного замка?',['Подбирали буквы всю ночь','Просветили замок и разглядели механизм','Нашли записку капитана'],1],
+ birds:['Из чего вырезаны древние птички?',['Из бивня мамонта','Из янтаря','Из речного камня'],0],
+ dress:['Кто сшил «платье мести»?',['Коко Шанель','Кристина Стамболиан','Джанни Версаче'],1],
+ train:['Куда везёт лыжный ночной поезд из Амстердама?',['В Лапландию','В Альпы, в Бур-Сен-Морис','В шотландские горы'],1],
+ cook:['У кого связь между готовкой и памятью оказалась сильнее всего?',['У опытных шеф-поваров','У тех, кто готовить почти не умел','У тех, кто заказывает доставку'],1],
+ cinema:['Кто играет Доктора Дума?',['Том Хиддлстон','Педро Паскаль','Роберт Дауни-младший'],2],
+ pdd:['Что делаем?',['Сигналю бабушке, чтобы поторопилась','Сбавляю скорость и останавливаюсь: пропускаю пешехода на переходе','Проезжаю, пока она только ставит ногу'],1,'Заюш, это знак «Пешеходный переход». Тут, где нет светофора, пешеход на зебре главнее нас. Видим, что человек вышел на переход или вот-вот шагнёт, — плавно тормозим и спокойно пропускаем. Сигналить и торопить нельзя, даже очень милой бабушке.'],
+ pdd2:['Что запрещает знак?',['Обгонять машины на этом участке','Ездить быстрее 60 км/ч','Ставить две машины рядом на парковке'],0,'Зай, запоминаем: две машинки, и левая красная, — это «Обгон запрещён». Пока он действует, за фургоном едем спокойно и не выезжаем его обгонять. Обогнать можно разве что тихоходов вроде велосипеда, повозки, мопеда или мотоцикла без коляски. А заканчивается запрет обычно на ближайшем перекрёстке или там, где стоит знак «Конец зоны запрещения обгона».'],
+ pdd3:['Кто кого пропускает?',['Я пропускаю девушку на тротуаре, а потом голубую машину на улице','Девушка с собачкой ждёт меня, я же на машине','Голубая машина пропускает меня, ведь я справа'],0,'Заюш, тут ловушка с «помехой справа». Она не работает, когда выезжаешь со двора, парковки или заправки: такой выезд — не перекрёсток. Ты уступаешь всем: сначала пешеходу на тротуаре, потом машинам на улице. Поэтому ждём девушку с собачкой, пропускаем голубую машину и только потом спокойно выезжаем.']
+};
+const PRAISE=['Точно!','В яблочко!','Умница!','Верно!','Так и есть!'];
+let st={};try{st=JSON.parse(localStorage.getItem('vj5')||'{}')}catch(e){}
+st.q=st.q||{};st.v=st.v||{};st.t=st.t||{};
+const save=()=>{try{localStorage.setItem('vj5',JSON.stringify(st))}catch(e){}};
+const score=()=>Object.values(st.q).filter(x=>x.ok).length+Object.values(st.t).filter(Boolean).length;
+const RANKS=[[0,'Начни с любого задания'],[1,'Любопытная читательница'],[6,'Знаток недели'],[12,'Почти главный редактор'],[19,'Главный редактор номера!']];
+const upd=()=>{const s=score();document.getElementById('score').textContent=s;document.getElementById('dpts').textContent=s;let r='';for(const [n,t] of RANKS)if(s>=n)r=t;document.getElementById('drank').textContent=r};
+
+document.querySelectorAll('.quiz').forEach((box,qi)=>{
+ const id=box.dataset.q,[q,opts,right,why]=Q[id];
+ box.innerHTML='<p></p><div class="opts"></div><div class="verdict"></div>';
+ box.querySelector('p').textContent=q;
+ const ob=box.querySelector('.opts'),vd=box.querySelector('.verdict');
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.dataset.i=i;ob.appendChild(b)});
+ const show=()=>{const a=st.q[id];if(!a)return;ob.querySelectorAll('button').forEach(b=>{const i=+b.dataset.i;b.disabled=true;if(i===right)b.className='ok';else if(i===a.pick)b.className='no'});vd.textContent=a.ok?PRAISE[qi%PRAISE.length]+' +1 балл':'Не угадала, правильный ответ зелёный';if(why&&!box.querySelector('.why')){const w=document.createElement('p');w.className='why';w.textContent=why;box.appendChild(w)}};
+ ob.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.q[id])return;const i=+b.dataset.i;st.q[id]={pick:i,ok:i===right};save();show();upd()});
+ show();
+});
+
+const arts=[...document.querySelectorAll('.art')];
+const paintV=()=>arts.forEach(a=>a.querySelectorAll('.vote button').forEach(b=>b.setAttribute('aria-pressed',st.v[a.id]===b.dataset.v?'true':'false')));
+arts.forEach(a=>{const box=a.querySelector('.vote');box.innerHTML='<button type="button" class="like" data-v="like">♥ Нравится</button> <button type="button" class="nope" data-v="nope">Не моё</button>';box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.v[a.id]=st.v[a.id]===b.dataset.v?undefined:b.dataset.v;save();paintV()})});
+paintV();
+
+const norm=s=>s.toUpperCase().replace(/Ё/g,'Е').replace(/\s+/g,'');
+
+// Кодовый замок: ответ МОРЕ (Меркурий, «Одиссей», рыбы, ЕКА)
+const DISCS=['АДКМНС','ЕИОУЯА','БЛРСТК','АЕИОЯЫ'],CODE='МОРЕ';
+st.lk=st.lk||[0,0,0,0];
+const lb=document.getElementById('lockbox');
+lb.innerHTML=DISCS.map((d,i)=>'<div class="disc"><button type="button" data-d="'+i+'" data-s="-1" aria-label="Колёсико '+(i+1)+' вверх">▲</button><b id="dk'+i+'"></b><button type="button" data-d="'+i+'" data-s="1" aria-label="Колёсико '+(i+1)+' вниз">▼</button></div>').join('');
+const paintLk=()=>DISCS.forEach((d,i)=>document.getElementById('dk'+i).textContent=d[st.lk[i]]);
+const rLk=document.getElementById('resLock');
+const doneLk=()=>{st.lk=[...CODE].map((c,i)=>DISCS[i].indexOf(c));paintLk();lb.querySelectorAll('button').forEach(b=>b.disabled=true);rLk.textContent='Щёлк! Замок открыт: МОРЕ. +1 балл'};
+lb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st.t.lock)return;const i=+b.dataset.d,n=DISCS[i].length;st.lk[i]=(st.lk[i]+ +b.dataset.s+n)%n;save();paintLk()});
+document.getElementById('chkLock').addEventListener('click',()=>{const w=st.lk.map((k,i)=>DISCS[i][k]).join('');if(w===CODE){st.t.lock=true;save();doneLk();upd()}else{const ok=[...w].filter((c,i)=>c===CODE[i]).length;rLk.textContent='Не открывается. Верных колёсиков: '+ok+' из 4'}});
+paintLk();if(st.t.lock)doneLk();
+
+// Анаграммы
+const AN=[['ПЛАТЬЕ','что продали за 5,8 млн'],['ПИРАМИДА','форма бань в Копенгагене'],['НАРВИК','куда идёт ночной поезд из Стокгольма'],['ВОДОРОСЛЬ','из чего розовые чернила'],['ЗАМОК','что просветили в Кардиффе'],['КУРОПАТКА','кого, возможно, вырезали из бивня']];
+const mix=w=>{const a=[...w];let s=w.length*7+3;for(let i=a.length-1;i>0;i--){s=(s*31+17)%997;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}const r=a.join('');return r===w?a.reverse().join(''):r};
+const anEl=document.getElementById('an');
+anEl.innerHTML=AN.map((x,i)=>'<li><div class="mix">'+[...mix(x[0])].map(c=>'<b>'+c+'</b>').join('')+'</div><small>'+x[1]+'</small><input data-i="'+i+'" autocomplete="off" aria-label="Слово '+(i+1)+'"></li>').join('');
+const anIn=[...anEl.querySelectorAll('input')],rAn=document.getElementById('resAn');
+const doneAn=()=>{anIn.forEach((x,i)=>{x.value=AN[i][0];x.disabled=true;x.classList.add('good')});rAn.textContent='Все слова собраны! +1 балл'};
+document.getElementById('chkAn').addEventListener('click',()=>{let bad=0;anIn.forEach((x,i)=>{const ok=norm(x.value)===AN[i][0];x.classList.toggle('good',ok);if(!ok)bad++});if(!bad){st.t.an=true;save();doneAn();upd()}else rAn.textContent='Ещё не собрано слов: '+bad});
+if(st.t.an)doneAn();
+
+// Расставь по порядку
+const ORD=[['«Платье мести» впервые надели на ужин',3],['Птички из бивня мамонта',1],['BepiColombo улетает к Меркурию',5],['Корабль «Энн Фрэнсис» тонет у Уэльса',2],['«Марс Одиссей» улетает к Марсу',4]];
+const ordEl=document.getElementById('ord');
+ordEl.innerHTML=ORD.map((o,i)=>'<label><select data-i="'+i+'"><option value="">?</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>'+o[0]+'</label>').join('');
+const oSel=[...ordEl.querySelectorAll('select')],rO=document.getElementById('resOrd');
+const doneO=()=>{oSel.forEach((s,i)=>{s.value=String(ORD[i][1]);s.disabled=true});rO.textContent='Ровно по истории! +1 балл'};
+document.getElementById('chkOrd').addEventListener('click',()=>{const bad=ORD.filter((o,i)=>oSel[i].value!==String(o[1])).length;if(!bad){st.t.ord=true;save();doneO();upd()}else rO.textContent='Не на месте: '+bad+'. Загляни в статьи за годами'});
+if(st.t.ord)doneO();
+
+// Логическая задачка: Аня — Нингалу, Белла — Копенгаген, Вика — Лондон, Гуля — Нарвик
+const GIRLS=['Аня','Белла','Вика','Гуля'],PLACES=['Копенгаген','Лондон','Нарвик','Нингалу'],ANS=['Нингалу','Копенгаген','Лондон','Нарвик'];
+const lgEl=document.getElementById('logic');
+lgEl.innerHTML=GIRLS.map((g,i)=>'<label>'+g+' <select data-i="'+i+'"><option value="">?</option>'+PLACES.map(p=>'<option>'+p+'</option>').join('')+'</select></label>').join('');
+const sel=[...lgEl.querySelectorAll('select')],rL=document.getElementById('resLogic');
+const doneL=()=>{sel.forEach((s,i)=>{s.value=ANS[i];s.disabled=true});rL.textContent='Все разъехались правильно! +1 балл'};
+document.getElementById('chkLogic').addEventListener('click',()=>{if(sel.every((s,i)=>s.value===ANS[i])){st.t.logic=true;save();doneL();upd()}else rL.textContent='Пока не сходится. Подсказка: Нингалу — это риф с китовыми акулами'});
+if(st.t.logic)doneL();
+
+upd();
+
+const out=document.getElementById('out');
+const ISSUE=5,MAX=19;
+const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
+const payload=()=>{const v={},q={};for(const k in st.v)if(st.v[k])v[k]=st.v[k]==='like'?1:0;for(const k in st.q)q[k]=st.q[k].ok?1:0;
+ return JSON.stringify({i:ISSUE,s:score(),m:MAX,v,q,t:Object.keys(st.t).filter(k=>st.t[k])})};
+const sendTG=()=>{try{TG.sendData(payload())}catch(e){}};
+if(TG){try{TG.ready();TG.expand();TG.setHeaderColor('#ff7eb3');TG.setBackgroundColor('#fff7fa')}catch(e){}
+ const b=document.getElementById('fb');b.textContent='Отправить отзыв в редакцию 💖';
+ const p=document.querySelector('.end h2+p');if(p)p.textContent='Отмечай статьи сердечком или «не моё», решай задания, а когда закончишь — нажми кнопку. Отзыв улетит в редакцию, и следующий номер подстроится под тебя.';
+ b.addEventListener('click',e=>{e.stopImmediatePropagation();sendTG()},true);
+ try{TG.MainButton.setParams({text:'Готово — отправить отзыв 💖',color:'#e8337a',text_color:'#ffffff'});TG.MainButton.onClick(sendTG);TG.MainButton.show()}catch(e){}
+}
+document.getElementById('fb').addEventListener('click',async()=>{
+ const like=arts.filter(a=>st.v[a.id]==='like').map(a=>'♥ '+a.dataset.t),nope=arts.filter(a=>st.v[a.id]==='nope').map(a=>'✕ '+a.dataset.t);
+ const txt=['Отзыв на Валин журнал №5','Баллы: '+score()+' из '+MAX,...like,...nope].join('\n');
+ out.style.display='block';
+ try{await navigator.clipboard.writeText(txt);out.textContent=txt+'\n\nСкопировано — вставь в чат Джалалу.'}catch(e){out.textContent=txt+'\n\nВыдели этот текст и отправь Джалалу.'}
+});
+}
+</script>
+</body>
+</html>
